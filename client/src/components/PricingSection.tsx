@@ -2,8 +2,10 @@ import { motion } from "framer-motion";
 import { useInView } from "framer-motion";
 import { useRef } from "react";
 import { Check } from "lucide-react";
+import { useLanguage } from "@/context/LanguageContext";
 
 export default function PricingSection() {
+  const { t, language } = useLanguage();
   const sectionRef = useRef(null);
   const isInView = useInView(sectionRef, { once: true, amount: 0.2 });
 
@@ -77,8 +79,7 @@ export default function PricingSection() {
           animate={isInView ? { opacity: 1, y: 0 } : { opacity: 0, y: 20 }}
           transition={{ duration: 0.5 }}
         >
-          <span className="block">Cenník Model 3 Performance</span>
-          <span className="text-xl font-medium mt-2 block">Model 3 Performance Pricing</span>
+          {t("Cenník Model 3 Performance", "Model 3 Performance Pricing")}
         </motion.h2>
 
         <motion.p
@@ -87,14 +88,10 @@ export default function PricingSection() {
           animate={isInView ? { opacity: 1, y: 0 } : { opacity: 0, y: 20 }}
           transition={{ duration: 0.5, delay: 0.1 }}
         >
-          <span className="block mb-2">
-            Vyberte si balík prenájmu, ktorý vyhovuje vašim potrebám. Zažite čiernu Teslu Model 3 
-            Performance s našimi cenami all-inclusive – žiadne skryté poplatky alebo prekvapenia.
-          </span>
-          <span className="block text-sm text-gray-500">
-            Choose the rental package that fits your needs. Experience the black Tesla Model 3 
-            Performance with our all-inclusive pricing – no hidden fees or surprises.
-          </span>
+          {t(
+            "Vyberte si balík prenájmu, ktorý vyhovuje vašim potrebám. Zažite čiernu Teslu Model 3 Performance s našimi cenami all-inclusive – žiadne skryté poplatky alebo prekvapenia.",
+            "Choose the rental package that fits your needs. Experience the black Tesla Model 3 Performance with our all-inclusive pricing – no hidden fees or surprises."
+          )}
         </motion.p>
 
         <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
@@ -113,22 +110,18 @@ export default function PricingSection() {
               <div className={`bg-black text-white p-6 text-center ${option.popular ? 'p-8 relative' : ''}`}>
                 {option.popular && (
                   <div className="absolute top-0 right-0 bg-white text-black text-xs font-medium px-3 py-1">
-                    <span className="block">NAJPOPULÁRNEJŠIE</span>
-                    <span className="text-xs">MOST POPULAR</span>
+                    {t("NAJPOPULÁRNEJŠIE", "MOST POPULAR")}
                   </div>
                 )}
                 <h3 className="text-xl font-bold mb-2">
-                  <span className="block">{option.title.sk}</span>
-                  <span className="text-sm font-medium text-gray-300">{option.title.en}</span>
+                  {option.title[language]}
                 </h3>
                 <p className="opacity-80 text-sm mb-4">
-                  <span className="block">{option.subtitle.sk}</span>
-                  <span className="text-xs text-gray-400">{option.subtitle.en}</span>
+                  {option.subtitle[language]}
                 </p>
                 <div className="text-3xl font-bold">
                   {option.price}
-                  <span className="text-sm font-normal">{option.period.sk}</span>
-                  <span className="block text-xs text-gray-400">{option.period.en}</span>
+                  <span className="text-sm font-normal">{option.period[language]}</span>
                 </div>
               </div>
               <div className="p-6">
@@ -137,8 +130,7 @@ export default function PricingSection() {
                     <li key={featureIndex} className="flex items-start">
                       <Check className="h-4 w-4 mt-1 mr-2 text-green-500" />
                       <span className="text-sm">
-                        <span className="block">{feature.sk}</span>
-                        <span className="text-xs text-gray-500">{feature.en}</span>
+                        {feature[language]}
                       </span>
                     </li>
                   ))}
@@ -151,8 +143,7 @@ export default function PricingSection() {
                       : "border border-black text-black hover:bg-black hover:text-white"
                   } font-medium rounded-sm transition duration-300`}
                 >
-                  <span className="block">VYBRAŤ BALÍK</span>
-                  <span className="text-xs">SELECT PACKAGE</span>
+                  {t("VYBRAŤ BALÍK", "SELECT PACKAGE")}
                 </a>
               </div>
             </motion.div>

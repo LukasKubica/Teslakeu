@@ -2,8 +2,10 @@ import { motion } from "framer-motion";
 import { useInView } from "framer-motion";
 import { useRef } from "react";
 import { Zap, Gauge, Clock, ShieldCheck, Car } from "lucide-react";
+import { useLanguage } from "@/context/LanguageContext";
 
 export default function ModelsSection() {
+  const { t, language } = useLanguage();
   const sectionRef = useRef(null);
   const isInView = useInView(sectionRef, { once: true, amount: 0.2 });
 
@@ -40,8 +42,7 @@ export default function ModelsSection() {
           animate={isInView ? { opacity: 1, y: 0 } : { opacity: 0, y: 20 }}
           transition={{ duration: 0.5 }}
         >
-          <span className="block">Dokonalý Stroj na Jazdu</span>
-          <span className="text-xl font-medium mt-2 block">The Ultimate Driving Machine</span>
+          {t("Dokonalý Stroj na Jazdu", "The Ultimate Driving Machine")}
         </motion.h2>
 
         <motion.p
@@ -50,14 +51,10 @@ export default function ModelsSection() {
           animate={isInView ? { opacity: 1, y: 0 } : { opacity: 0, y: 20 }}
           transition={{ duration: 0.5, delay: 0.1 }}
         >
-          <span className="block mb-2">
-            Zažite mimoriadnu Teslu Model 3 Performance v úžasnej čiernej farbe.
-            Navrhnutá pre precíznu jazdu s okamžitým krútiacim momentom a schopnosťami na pretekársku dráhu.
-          </span>
-          <span className="block text-sm text-gray-500">
-            Experience the extraordinary Tesla Model 3 Performance in stunning black finish. 
-            Engineered for precision driving with instant torque and track-ready capabilities.
-          </span>
+          {t(
+            "Zažite mimoriadnu Teslu Model 3 Performance v úžasnej čiernej farbe. Navrhnutá pre precíznu jazdu s okamžitým krútiacim momentom a schopnosťami na pretekársku dráhu.",
+            "Experience the extraordinary Tesla Model 3 Performance in stunning black finish. Engineered for precision driving with instant torque and track-ready capabilities."
+          )}
         </motion.p>
 
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-12 items-center mb-16">
@@ -70,18 +67,14 @@ export default function ModelsSection() {
             <h3 className="text-2xl font-bold mb-6">
               {modelData.name}
             </h3>
-            <p className="text-gray-600 mb-4">
-              {modelData.description.sk}
-            </p>
-            <p className="text-gray-500 text-sm mb-8">
-              {modelData.description.en}
+            <p className="text-gray-600 mb-8">
+              {modelData.description[language]}
             </p>
             
             <div className="grid grid-cols-2 gap-6 mb-8">
               {modelData.specs.map((spec, index) => (
                 <div key={index} className="border-l-4 border-black pl-4">
-                  <p className="text-sm font-medium">{spec.label.sk}</p>
-                  <p className="text-xs text-gray-500 mb-1">{spec.label.en}</p>
+                  <p className="text-sm font-medium">{spec.label[language]}</p>
                   <p className="font-medium">{spec.value}</p>
                 </div>
               ))}
@@ -92,8 +85,7 @@ export default function ModelsSection() {
                 <li key={index} className="flex items-start">
                   <span className="mt-1">{getFeatureIcon(feature.icon)}</span>
                   <span className="ml-2">
-                    <span className="block text-sm">{feature.text.sk}</span>
-                    <span className="block text-xs text-gray-500">{feature.text.en}</span>
+                    <span className="block text-sm">{feature.text[language]}</span>
                   </span>
                 </li>
               ))}
@@ -103,8 +95,7 @@ export default function ModelsSection() {
               href="#book-now"
               className="inline-block px-8 py-3 bg-black text-white font-medium rounded-sm hover:bg-opacity-90 transition duration-300"
             >
-              <span className="block">REZERVOVAŤ TERAZ</span>
-              <span className="text-xs">RESERVE NOW</span>
+              {t("REZERVOVAŤ TERAZ", "RESERVE NOW")}
             </a>
           </motion.div>
           
@@ -117,7 +108,7 @@ export default function ModelsSection() {
             <div className="relative aspect-video rounded-sm overflow-hidden shadow-2xl">
               <img
                 src={modelData.image}
-                alt="Black Tesla Model 3 Performance"
+                alt={t("Čierna Tesla Model 3 Performance", "Black Tesla Model 3 Performance")}
                 className="w-full h-full object-cover"
               />
             </div>
@@ -131,37 +122,40 @@ export default function ModelsSection() {
           transition={{ duration: 0.5, delay: 0.3 }}
         >
           <h3 className="text-xl font-bold mb-2 text-center">
-            <span className="block">Balík prenájmu zahŕňa</span>
-            <span className="text-sm font-medium text-gray-600">Rental Package Includes</span>
+            {t("Balík prenájmu zahŕňa", "Rental Package Includes")}
           </h3>
           <div className="grid grid-cols-1 md:grid-cols-4 gap-6 text-center mt-8">
             <div>
               <div className="bg-white w-12 h-12 mx-auto rounded-sm flex items-center justify-center mb-2">
                 <Zap className="h-6 w-6" />
               </div>
-              <p className="text-sm font-medium">Neobmedzené Nabíjanie</p>
-              <p className="text-xs text-gray-500">Unlimited Supercharging</p>
+              <p className="text-sm font-medium">
+                {t("Neobmedzené Nabíjanie", "Unlimited Supercharging")}
+              </p>
             </div>
             <div>
               <div className="bg-white w-12 h-12 mx-auto rounded-sm flex items-center justify-center mb-2">
                 <ShieldCheck className="h-6 w-6" />
               </div>
-              <p className="text-sm font-medium">Plné Poistenie</p>
-              <p className="text-xs text-gray-500">Full Insurance</p>
+              <p className="text-sm font-medium">
+                {t("Plné Poistenie", "Full Insurance")}
+              </p>
             </div>
             <div>
               <div className="bg-white w-12 h-12 mx-auto rounded-sm flex items-center justify-center mb-2">
                 <Clock className="h-6 w-6" />
               </div>
-              <p className="text-sm font-medium">24/7 Podpora</p>
-              <p className="text-xs text-gray-500">24/7 Support</p>
+              <p className="text-sm font-medium">
+                {t("24/7 Podpora", "24/7 Support")}
+              </p>
             </div>
             <div>
               <div className="bg-white w-12 h-12 mx-auto rounded-sm flex items-center justify-center mb-2">
                 <Gauge className="h-6 w-6" />
               </div>
-              <p className="text-sm font-medium">500km Denne v Cene</p>
-              <p className="text-xs text-gray-500">500km Included Daily</p>
+              <p className="text-sm font-medium">
+                {t("500km Denne v Cene", "500km Included Daily")}
+              </p>
             </div>
           </div>
         </motion.div>
