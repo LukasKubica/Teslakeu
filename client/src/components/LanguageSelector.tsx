@@ -15,14 +15,14 @@ export default function LanguageSelector() {
     !document.cookie.includes("language=en");
 
   return (
-    <div className="fixed top-5 right-5 z-50 flex space-x-1">
+    <div className="fixed bottom-5 left-5 z-50 flex space-x-0.5">
       <a 
         href="#" 
         onClick={(e) => { e.preventDefault(); setLanguageToSlovak(); }}
-        className={`inline-block px-3 py-1 text-sm font-bold border ${
+        className={`inline-block px-3 py-1 text-xs font-medium ${
           isSlovak 
-            ? 'bg-black text-white border-black' 
-            : 'bg-white text-black border-gray-300 hover:border-black'
+            ? 'bg-black bg-opacity-80 text-white' 
+            : 'bg-black bg-opacity-30 text-white hover:bg-opacity-50'
         }`}
       >
         SK
@@ -30,10 +30,10 @@ export default function LanguageSelector() {
       <a 
         href="#" 
         onClick={(e) => { e.preventDefault(); setLanguageToEnglish(); }}
-        className={`inline-block px-3 py-1 text-sm font-bold border ${
+        className={`inline-block px-3 py-1 text-xs font-medium ${
           !isSlovak 
-            ? 'bg-black text-white border-black' 
-            : 'bg-white text-black border-gray-300 hover:border-black'
+            ? 'bg-black bg-opacity-80 text-white' 
+            : 'bg-black bg-opacity-30 text-white hover:bg-opacity-50'
         }`}
       >
         EN
