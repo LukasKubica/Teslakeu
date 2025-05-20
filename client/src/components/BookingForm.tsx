@@ -23,15 +23,28 @@ import { useToast } from "@/hooks/use-toast";
 import { useState, useEffect, useMemo } from "react";
 import { useLanguage } from "@/context/LanguageContext";
 import { Calendar } from "@/components/ui/calendar";
-import { format, differenceInDays } from "date-fns";
+import { format, differenceInDays, addDays } from "date-fns";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
-import { CalendarIcon, Clock, InfoIcon } from "lucide-react";
+import { CalendarIcon, Clock, InfoIcon, CreditCard } from "lucide-react";
 import { cn } from "@/lib/utils";
+import { 
+  FaCcVisa, 
+  FaCcMastercard, 
+  FaCcPaypal,
+  FaMoneyBillWave
+} from "react-icons/fa";
+import { SiRevolut } from "react-icons/si";
 
 // Price constants
 const PRICE_1_DAY = 200;  // €200/day for 1 day
 const PRICE_2_3_DAYS = 150;  // €150/day for 2-3 days
 const PRICE_3_7_DAYS = 120;  // €120/day for 3-7 days
+
+// Date range type for the combined calendar
+type DateRange = {
+  from: Date | undefined;
+  to: Date | undefined;
+};
 
 // Form validation schema for both languages
 const createFormSchema = (language: 'sk' | 'en') => {
@@ -80,7 +93,7 @@ const createFormSchema = (language: 'sk' | 'en') => {
       required_error: msg.returnTimeRequired,
     }),
     notes: z.string().optional(),
-  }).refine((data) => data.returnDate > data.pickupDate, {
+  }).refine((data) => data.returnDate >= data.pickupDate, {
     message: msg.datesInvalid,
     path: ["returnDate"],
   });
@@ -95,6 +108,10 @@ export default function BookingForm() {
   const [totalPrice, setTotalPrice] = useState<number | null>(null);
   const [rentalPackage, setRentalPackage] = useState<string>("");
   const [daysCount, setDaysCount] = useState<number>(0);
+  const [dateRange, setDateRange] = useState<DateRange>({
+    from: undefined,
+    to: undefined,
+  });
   
   // Sample unavailable dates
   const [unavailableDates, setUnavailableDates] = useState<Date[]>([]);
@@ -150,6 +167,27 @@ export default function BookingForm() {
   // Watch the date fields to calculate number of days and price
   const pickupDate = form.watch("pickupDate");
   const returnDate = form.watch("returnDate");
+
+  // Update form values when date range changes
+  useEffect(() => {
+    if (dateRange.from) {
+      form.setValue("pickupDate", dateRange.from, { shouldValidate: true });
+    }
+    if (dateRange.to) {
+      form.setValue("returnDate", dateRange.to, { shouldValidate: true });
+    }
+  }, [dateRange, form]);
+
+  // Update date range when individual dates change in the form
+  useEffect(() => {
+    // Only update if the values are different to avoid infinite loop
+    if (pickupDate !== dateRange.from || returnDate !== dateRange.to) {
+      setDateRange({
+        from: pickupDate,
+        to: returnDate,
+      });
+    }
+  }, [pickupDate, returnDate]);
 
   // Calculate days and determine package
   useEffect(() => {
@@ -218,6 +256,7 @@ export default function BookingForm() {
       setTotalPrice(null);
       setRentalPackage("");
       setDaysCount(0);
+      setDateRange({ from: undefined, to: undefined });
     }, 1000);
   }
 
@@ -332,55 +371,62 @@ export default function BookingForm() {
             )}
           />
           
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-            <FormField
-              control={form.control}
-              name="pickupDate"
-              render={({ field }) => (
-                <FormItem className="flex flex-col">
-                  <FormLabel>{t("Dátum vyzdvihnutia", "Pickup Date")}</FormLabel>
-                  <Popover>
-                    <PopoverTrigger asChild>
-                      <FormControl>
-                        <Button
-                          variant={"outline"}
-                          className={cn(
-                            "pl-3 text-left font-normal rounded-sm",
-                            !field.value && "text-muted-foreground"
-                          )}
-                        >
-                          {field.value ? (
-                            format(field.value, "PPP")
-                          ) : (
-                            <span>{t("Vyberte dátum", "Pick a date")}</span>
-                          )}
-                          <CalendarIcon className="ml-auto h-4 w-4 opacity-50" />
-                        </Button>
-                      </FormControl>
-                    </PopoverTrigger>
-                    <PopoverContent className="w-auto p-0" align="start">
-                      <Calendar
-                        mode="single"
-                        selected={field.value}
-                        onSelect={field.onChange}
-                        disabled={(date) => 
-                          date < new Date(new Date().setHours(0, 0, 0, 0)) || 
-                          isDateUnavailable(date)
-                        }
-                        initialFocus
-                      />
-                    </PopoverContent>
-                  </Popover>
-                  <FormMessage />
-                  {field.value && isDateUnavailable(field.value) && (
-                    <p className="text-xs text-red-500">
-                      {t("Tento dátum je už obsadený", "This date is already booked")}
-                    </p>
-                  )}
-                </FormItem>
+          {/* Combined date picker for both pickup and return dates */}
+          <div className="mb-4">
+            <FormLabel>{t("Dátum vyzdvihnutia a vrátenia", "Pickup & Return Dates")}</FormLabel>
+            <div className="flex flex-wrap gap-2 items-center">
+              <Popover>
+                <PopoverTrigger asChild>
+                  <Button
+                    id="date"
+                    variant={"outline"}
+                    className={cn(
+                      "w-full justify-start text-left font-normal rounded-sm",
+                      !dateRange.from && "text-muted-foreground"
+                    )}
+                  >
+                    <CalendarIcon className="mr-2 h-4 w-4" />
+                    {dateRange.from ? (
+                      dateRange.to ? (
+                        <>
+                          {format(dateRange.from, "PPP")} - {format(dateRange.to, "PPP")}
+                        </>
+                      ) : (
+                        format(dateRange.from, "PPP")
+                      )
+                    ) : (
+                      <span>{t("Vyberte dátumy", "Pick dates")}</span>
+                    )}
+                  </Button>
+                </PopoverTrigger>
+                <PopoverContent className="w-auto p-0" align="start">
+                  <Calendar
+                    initialFocus
+                    mode="range"
+                    defaultMonth={dateRange.from}
+                    selected={dateRange}
+                    onSelect={setDateRange}
+                    numberOfMonths={2}
+                    disabled={(date) => 
+                      date < new Date(new Date().setHours(0, 0, 0, 0)) || 
+                      isDateUnavailable(date)
+                    }
+                  />
+                </PopoverContent>
+              </Popover>
+            </div>
+            {/* Form errors for dates */}
+            <div className="mt-1 space-y-1">
+              {form.formState.errors.pickupDate && (
+                <p className="text-xs text-red-500">{form.formState.errors.pickupDate.message}</p>
               )}
-            />
-            
+              {form.formState.errors.returnDate && (
+                <p className="text-xs text-red-500">{form.formState.errors.returnDate.message}</p>
+              )}
+            </div>
+          </div>
+          
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
             <FormField
               control={form.control}
               name="pickupTime"
@@ -404,52 +450,6 @@ export default function BookingForm() {
                       ))}
                     </SelectContent>
                   </Select>
-                  <FormMessage />
-                </FormItem>
-              )}
-            />
-          </div>
-          
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-            <FormField
-              control={form.control}
-              name="returnDate"
-              render={({ field }) => (
-                <FormItem className="flex flex-col">
-                  <FormLabel>{t("Dátum vrátenia", "Return Date")}</FormLabel>
-                  <Popover>
-                    <PopoverTrigger asChild>
-                      <FormControl>
-                        <Button
-                          variant={"outline"}
-                          className={cn(
-                            "pl-3 text-left font-normal rounded-sm",
-                            !field.value && "text-muted-foreground"
-                          )}
-                        >
-                          {field.value ? (
-                            format(field.value, "PPP")
-                          ) : (
-                            <span>{t("Vyberte dátum", "Pick a date")}</span>
-                          )}
-                          <CalendarIcon className="ml-auto h-4 w-4 opacity-50" />
-                        </Button>
-                      </FormControl>
-                    </PopoverTrigger>
-                    <PopoverContent className="w-auto p-0" align="start">
-                      <Calendar
-                        mode="single"
-                        selected={field.value}
-                        onSelect={field.onChange}
-                        disabled={(date) => 
-                          (pickupDate && date < pickupDate) || 
-                          date < new Date(new Date().setHours(0, 0, 0, 0)) || 
-                          isDateUnavailable(date)
-                        }
-                        initialFocus
-                      />
-                    </PopoverContent>
-                  </Popover>
                   <FormMessage />
                 </FormItem>
               )}
@@ -570,6 +570,20 @@ export default function BookingForm() {
               : t("REZERVOVAŤ TERAZ", "RESERVE NOW")
             }
           </Button>
+          
+          {/* Payment method icons */}
+          <div className="mt-4 flex justify-center items-center gap-3 py-3 border-t border-gray-200">
+            <div className="text-gray-400 text-xs mr-2">
+              {t("Akceptované platobné metódy:", "Accepted payment methods:")}
+            </div>
+            <div className="flex space-x-3">
+              <FaCcVisa className="text-blue-700 text-2xl" title="Visa" />
+              <FaCcMastercard className="text-red-500 text-2xl" title="Mastercard" />
+              <FaCcPaypal className="text-blue-800 text-2xl" title="PayPal" />
+              <SiRevolut className="text-blue-600 text-2xl" title="Revolut" />
+            </div>
+          </div>
+          
         </form>
       </Form>
     </div>
