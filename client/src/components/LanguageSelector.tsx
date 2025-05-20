@@ -5,12 +5,12 @@ export default function LanguageSelector() {
   const { language, setLanguage } = useLanguage();
 
   return (
-    <div className="fixed top-4 right-4 z-50 flex space-x-2">
+    <div className="fixed top-4 right-10 z-50 flex space-x-2">
       <motion.button
-        className={`w-10 h-10 text-sm font-medium rounded-full ${
+        className={`w-8 h-8 text-xs font-medium rounded-sm ${
           language === 'sk' 
             ? 'bg-black text-white' 
-            : 'bg-white text-black bg-opacity-50 backdrop-blur-sm'
+            : 'bg-white text-black bg-opacity-70 backdrop-blur-sm'
         }`}
         whileHover={{ scale: 1.1 }}
         whileTap={{ scale: 0.95 }}
@@ -20,10 +20,10 @@ export default function LanguageSelector() {
         SK
       </motion.button>
       <motion.button
-        className={`w-10 h-10 text-sm font-medium rounded-full ${
+        className={`w-8 h-8 text-xs font-medium rounded-sm ${
           language === 'en' 
             ? 'bg-black text-white' 
-            : 'bg-white text-black bg-opacity-50 backdrop-blur-sm'
+            : 'bg-white text-black bg-opacity-70 backdrop-blur-sm'
         }`}
         whileHover={{ scale: 1.1 }}
         whileTap={{ scale: 0.95 }}

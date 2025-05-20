@@ -7,8 +7,11 @@ import {
   Twitter, 
   Linkedin 
 } from "lucide-react";
+import { useLanguage } from "@/context/LanguageContext";
 
 export default function Footer() {
+  const { t } = useLanguage();
+  
   return (
     <footer className="bg-black text-white pt-12 pb-8">
       <div className="container mx-auto px-6">
@@ -16,12 +19,15 @@ export default function Footer() {
           <div>
             <h4 className="text-xl font-medium mb-4">TeslaK<span className="text-sm">.eu</span></h4>
             <p className="text-gray-400 text-sm">
-              Premium Tesla Model 3 Performance rental in Berlin. Experience electric performance at its finest.
+              {t(
+                "Prémiový prenájom Tesla Model 3 Performance v Berlíne. Zažite elektrický výkon v jeho najlepšej forme.",
+                "Premium Tesla Model 3 Performance rental in Berlin. Experience electric performance at its finest."
+              )}
             </p>
           </div>
 
           <div>
-            <h4 className="font-medium mb-4">Explore</h4>
+            <h4 className="font-medium mb-4">{t("Navigácia", "Navigate")}</h4>
             <ul className="space-y-2 text-sm text-gray-400">
               <li>
                 <a href="#models" className="hover:text-white transition duration-300">
@@ -30,50 +36,50 @@ export default function Footer() {
               </li>
               <li>
                 <a href="#experience" className="hover:text-white transition duration-300">
-                  The Experience
+                  {t("Zážitok", "The Experience")}
                 </a>
               </li>
               <li>
                 <a href="#pricing" className="hover:text-white transition duration-300">
-                  Pricing
+                  {t("Cenník", "Pricing")}
                 </a>
               </li>
               <li>
                 <a href="#book-now" className="hover:text-white transition duration-300">
-                  Reserve Now
+                  {t("Rezervovať", "Reserve Now")}
                 </a>
               </li>
             </ul>
           </div>
 
           <div>
-            <h4 className="font-medium mb-4">Information</h4>
+            <h4 className="font-medium mb-4">{t("Informácie", "Information")}</h4>
             <ul className="space-y-2 text-sm text-gray-400">
               <li>
                 <a href="#" className="hover:text-white transition duration-300">
-                  Terms & Conditions
+                  {t("Podmienky", "Terms & Conditions")}
                 </a>
               </li>
               <li>
                 <a href="#" className="hover:text-white transition duration-300">
-                  Privacy Policy
+                  {t("Ochrana Súkromia", "Privacy Policy")}
                 </a>
               </li>
               <li>
                 <a href="#" className="hover:text-white transition duration-300">
-                  FAQ
+                  {t("Časté Otázky", "FAQ")}
                 </a>
               </li>
               <li>
                 <a href="#" className="hover:text-white transition duration-300">
-                  About Us
+                  {t("O Nás", "About Us")}
                 </a>
               </li>
             </ul>
           </div>
 
           <div>
-            <h4 className="font-medium mb-4">Contact</h4>
+            <h4 className="font-medium mb-4">{t("Kontakt", "Contact")}</h4>
             <ul className="space-y-2 text-sm text-gray-400">
               <li className="flex items-start">
                 <MapPin className="h-4 w-4 mt-1 mr-2" />
@@ -93,7 +99,7 @@ export default function Footer() {
 
         <div className="border-t border-gray-800 pt-6 flex flex-col md:flex-row justify-between items-center">
           <p className="text-gray-500 text-sm mb-4 md:mb-0">
-            © {new Date().getFullYear()} TeslaK.eu. All rights reserved.
+            © {new Date().getFullYear()} TeslaK.eu. {t("Všetky práva vyhradené.", "All rights reserved.")}
           </p>
           <div className="flex space-x-4">
             <a

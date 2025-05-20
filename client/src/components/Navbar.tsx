@@ -1,7 +1,9 @@
 import { useState, useEffect } from "react";
 import { Menu, X } from "lucide-react";
+import { useLanguage } from "@/context/LanguageContext";
 
 export default function Navbar() {
+  const { t } = useLanguage();
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [scrolled, setScrolled] = useState(false);
 
@@ -57,8 +59,7 @@ export default function Navbar() {
                 }`}
                 onClick={() => setMobileMenuOpen(false)}
               >
-                <span className="block md:inline">MODEL 3</span>
-                <span className="text-xs text-gray-400 md:hidden">Model 3</span>
+                {t("MODEL 3", "MODEL 3")}
               </a>
             </li>
             <li>
@@ -69,8 +70,7 @@ export default function Navbar() {
                 }`}
                 onClick={() => setMobileMenuOpen(false)}
               >
-                <span className="block md:inline">ZÁŽITOK</span>
-                <span className="text-xs text-gray-400 md:hidden">Experience</span>
+                {t("ZÁŽITOK", "EXPERIENCE")}
               </a>
             </li>
             <li>
@@ -81,8 +81,7 @@ export default function Navbar() {
                 }`}
                 onClick={() => setMobileMenuOpen(false)}
               >
-                <span className="block md:inline">CENNÍK</span>
-                <span className="text-xs text-gray-400 md:hidden">Pricing</span>
+                {t("CENNÍK", "PRICING")}
               </a>
             </li>
             <li>
@@ -93,8 +92,7 @@ export default function Navbar() {
                 }`}
                 onClick={() => setMobileMenuOpen(false)}
               >
-                <span className="block md:inline">KONTAKT</span>
-                <span className="text-xs text-gray-400 md:hidden">Contact</span>
+                {t("KONTAKT", "CONTACT")}
               </a>
             </li>
           </ul>
@@ -107,8 +105,7 @@ export default function Navbar() {
             } text-sm font-medium rounded-sm hover:bg-opacity-90 transition duration-300`}
             onClick={() => setMobileMenuOpen(false)}
           >
-            <span className="block md:inline">REZERVOVAŤ</span>
-            <span className="text-xs md:hidden block">Book Now</span>
+            {t("REZERVOVAŤ", "BOOK NOW")}
           </a>
         </div>
       </nav>
