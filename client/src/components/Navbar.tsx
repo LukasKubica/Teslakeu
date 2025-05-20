@@ -107,7 +107,7 @@ export default function Navbar() {
             </li>
           </ul>
           <div className="flex justify-center md:justify-start">
-            <WorkingBookingDialog>
+            <BasicBookingForm>
               <button
                 className={`inline-block mt-4 md:mt-0 md:ml-8 px-6 py-2 ${
                   scrolled 
@@ -118,7 +118,7 @@ export default function Navbar() {
               >
                 {t("REZERVOVAŤ", "BOOK NOW")}
               </button>
-            </WorkingBookingDialog>
+            </BasicBookingForm>
           </div>
         </div>
       </nav>
