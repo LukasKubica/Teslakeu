@@ -65,7 +65,21 @@ export default function ModelsSection() {
               {modelData.description[language]}
             </p>
             
-a
+            <div className="mb-8">
+              <h4 className="text-xl font-bold mb-4">
+                {t("Parametre", "Specifications")}
+              </h4>
+              <div className="grid grid-cols-2 gap-6">
+                {modelData.specs.map((spec, index) => (
+                  <div key={index} className="border-l-4 border-black pl-4">
+                    <p className="text-sm font-medium">{spec.label[language]}</p>
+                    <p className="font-medium">{spec.value}</p>
+                  </div>
+                ))}
+              </div>
+            </div>
+            
+            <a
               href="#book-now"
               className="inline-block px-8 py-3 bg-black text-white font-medium rounded-sm hover:bg-opacity-90 transition duration-300"
             >
