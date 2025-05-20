@@ -8,7 +8,7 @@ import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from "
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
-import { CalendarIcon, Clock, InfoIcon } from "lucide-react";
+import { CalendarIcon, Clock, InfoIcon, Check } from "lucide-react";
 import { Calendar } from "@/components/ui/calendar";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import { cn } from "@/lib/utils";
@@ -415,33 +415,44 @@ export default function BookingFormDialog({ children }: BookingFormDialogProps) 
     return true;
   };
 
+  // Function to handle manual step navigation
+  const handleContinue = async () => {
+    const isValid = await validateCurrentStep();
+    if (isValid) {
+      goToNextStep();
+    }
+  };
+
   // Form submission handler
   async function onSubmit(data: FormValues) {
-    // If not on the final submission step, just validate and move to next step
-    if (currentStep < 3) {
-      const isValid = await validateCurrentStep();
-      if (isValid) {
-        goToNextStep();
-      }
+    // For step 3, process the final submission
+    if (currentStep === 3) {
+      const isValid = await form.trigger('terms');
+      if (!isValid) return;
+      
+      setIsSubmitting(true);
+      
+      // Add the package information to the data
+      const formData = {
+        ...data,
+        rentalPackage,
+        totalPrice,
+        daysCount,
+        deposit: DEPOSIT_FEE,
+        totalWithDeposit: totalPrice ? totalPrice + DEPOSIT_FEE : 0
+      };
+      
+      // In a real application, you would send this data to your backend
+      // Then redirect to payment gateway (Stripe, PayPal, etc.)
+      redirectToPayment();
       return;
     }
     
-    // Final submission
-    setIsSubmitting(true);
-    
-    // Add the package information to the data
-    const formData = {
-      ...data,
-      rentalPackage,
-      totalPrice,
-      daysCount,
-      deposit: DEPOSIT_FEE,
-      totalWithDeposit: totalPrice ? totalPrice + DEPOSIT_FEE : 0
-    };
-    
-    // In a real application, you would send this data to your backend
-    // Then redirect to payment gateway (Stripe, PayPal, etc.)
-    redirectToPayment();
+    // For other steps, just validate and move to next step
+    const isValid = await validateCurrentStep();
+    if (isValid) {
+      goToNextStep();
+    }
   }
   
   return (
@@ -487,10 +498,10 @@ export default function BookingFormDialog({ children }: BookingFormDialogProps) 
                           {pickupDate ? (
                             returnDate ? (
                               <span className="flex-1">
-                                {format(pickupDate, "PPP")} {pickupTime || ""} - {format(returnDate, "PPP")} {returnTime || ""}
+                                {format(pickupDate, "PPP")} {pickupTime ? pickupTime : ""} - {format(returnDate, "PPP")} {returnTime ? returnTime : ""}
                               </span>
                             ) : (
-                              <span className="flex-1">{format(pickupDate, "PPP")} {pickupTime || ""}</span>
+                              <span className="flex-1">{format(pickupDate, "PPP")} {pickupTime ? pickupTime : ""}</span>
                             )
                           ) : (
                             <span className="flex-1">{t("Vyberte dátumy a časy", "Pick dates and times")}</span>
@@ -780,7 +791,7 @@ export default function BookingFormDialog({ children }: BookingFormDialogProps) 
                           <span>{t("Cena prenájmu", "Rental Price")}:</span>
                           <span className="text-xs text-gray-500 ml-1">({daysCount} {daysCount === 1 ? t("deň", "day") : t("dni", "days")})</span>
                         </div>
-                        <span>€{totalPrice}</span>
+                        <span>€{totalPrice || 0}</span>
                       </div>
                       <div className="flex justify-between items-center text-sm">
                         <span>{t("Depozit (vrátiteľný)", "Deposit (refundable)")}:</span>
@@ -788,7 +799,7 @@ export default function BookingFormDialog({ children }: BookingFormDialogProps) 
                       </div>
                       <div className="border-t pt-2 mt-2 flex justify-between items-center font-medium">
                         <span>{t("Celková suma", "Total Amount")}:</span>
-                        <span>€{totalPrice + depositFee}</span>
+                        <span>€{(totalPrice || 0) + depositFee}</span>
                       </div>
                     </div>
                   </div>
@@ -887,7 +898,8 @@ export default function BookingFormDialog({ children }: BookingFormDialogProps) 
               
               {currentStep < 4 ? (
                 <Button 
-                  type="submit" 
+                  type={currentStep === 3 ? "submit" : "button"} 
+                  onClick={currentStep < 3 ? handleContinue : undefined}
                   className={`bg-black text-white hover:bg-black/90 rounded-sm ${currentStep > 1 ? 'ml-auto' : 'w-full'}`}
                   disabled={isSubmitting}
                 >
