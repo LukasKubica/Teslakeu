@@ -1,6 +1,5 @@
 import { useLanguage } from "@/context/LanguageContext";
 import { useState, useEffect } from "react";
-import { Globe } from "lucide-react";
 
 export default function LanguageSelector() {
   const { language, setLanguage } = useLanguage();
@@ -11,25 +10,38 @@ export default function LanguageSelector() {
     setMounted(true);
   }, []);
 
-  // Handle language toggle
-  const toggleLanguage = () => {
-    const newLang = language === 'sk' ? 'en' : 'sk';
-    setLanguage(newLang);
-    // Force refresh the page to ensure all components use the new language
+  // Handle language change
+  const changeLanguage = (lang: 'sk' | 'en') => {
+    setLanguage(lang);
+    // Force reload to ensure all components update their language
     window.location.reload();
   };
 
   if (!mounted) return null;
 
   return (
-    <div className="fixed top-4 right-4 z-50 md:right-8">
+    <div className="fixed top-4 right-4 z-50 flex space-x-2 md:right-10">
       <button
-        className="flex items-center bg-black text-white px-3 py-2 rounded shadow-md hover:bg-gray-800 transition-colors"
-        onClick={toggleLanguage}
-        aria-label="Toggle language"
+        className={`w-10 h-10 text-sm font-medium rounded-full ${
+          language === 'sk' 
+            ? 'bg-black text-white' 
+            : 'bg-white text-black bg-opacity-70 backdrop-blur-sm'
+        }`}
+        onClick={() => changeLanguage('sk')}
+        aria-label="Slovak language"
       >
-        <Globe className="h-4 w-4 mr-2" />
-        <span className="text-xs font-semibold">{language === 'sk' ? 'SK' : 'EN'}</span>
+        SK
+      </button>
+      <button
+        className={`w-10 h-10 text-sm font-medium rounded-full ${
+          language === 'en' 
+            ? 'bg-black text-white' 
+            : 'bg-white text-black bg-opacity-70 backdrop-blur-sm'
+        }`}
+        onClick={() => changeLanguage('en')}
+        aria-label="English language"
+      >
+        EN
       </button>
     </div>
   );
