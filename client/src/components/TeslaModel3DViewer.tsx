@@ -48,17 +48,17 @@ export default function TeslaModel3DViewer({ className = '' }: TeslaModel3DViewe
     <div className={`tesla-model-viewer ${className}`}>
       <model-viewer
         ref={modelViewerRef}
-        src="/assets/models/tesla_model_3.glb"
-        alt="Tesla Model 3 Performance 3D model"
-        shadow-intensity="1"
+        src="https://modelviewer.dev/shared-assets/models/Astronaut.glb"
+        alt="Tesla Model 3D model (placeholder)"
+        shadow-intensity="0.4"
         camera-controls
         auto-rotate
-        loading="eager"
-        interaction-prompt="auto"
-        ar-modes="webxr scene-viewer quick-look"
+        rotation-per-second="30deg"
+        camera-orbit="0deg 75deg 105%"
         environment-image="neutral"
         exposure="1"
-        style={{ width: '100%', height: '100%', minHeight: '300px', backgroundColor: 'transparent' }}
+        ar-status="not-presenting"
+        style={{ width: '100%', height: '100%', minHeight: '350px', backgroundColor: 'transparent' }}
       >
         <div className="poster" slot="poster">
           <div className="flex items-center justify-center h-full">
