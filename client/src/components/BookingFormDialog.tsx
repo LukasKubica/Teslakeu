@@ -22,6 +22,8 @@ import {
   FaCcPaypal,
 } from "react-icons/fa";
 import { SiRevolut } from "react-icons/si";
+import BookingProgressIndicator from "./BookingProgressIndicator";
+import TermsAndConditionsDialog from "./TermsAndConditionsDialog";
 
 // Price constants
 const PRICE_1_DAY = 200;  // €200/day for 1 day
@@ -85,6 +87,7 @@ export default function BookingFormDialog({ children }: BookingFormDialogProps) 
   const [rentalPackage, setRentalPackage] = useState<string>("");
   const [daysCount, setDaysCount] = useState<number>(0);
   const [datePickerOpen, setDatePickerOpen] = useState(false);
+  const [currentStep, setCurrentStep] = useState(1);
   
   // Sample unavailable dates - in real app these would come from an API
   const [unavailableDates, setUnavailableDates] = useState<Date[]>([]);
@@ -400,6 +403,7 @@ export default function BookingFormDialog({ children }: BookingFormDialogProps) 
           <DialogTitle className="text-xl font-bold">
             {t("Rezervácia Tesla Model 3 Performance", "Book Tesla Model 3 Performance")}
           </DialogTitle>
+          <BookingProgressIndicator currentStep={currentStep} className="mt-6" />
         </DialogHeader>
         
         <Form {...form}>
