@@ -49,12 +49,12 @@ export default function TeslaModel3DViewer({ className = '' }: TeslaModel3DViewe
       <model-viewer
         ref={modelViewerRef}
         src="https://modelviewer.dev/shared-assets/models/Astronaut.glb"
-        alt="Tesla Model 3D model (placeholder)"
+        alt="Interactive 3D model"
         shadow-intensity="0.4"
         camera-controls
         auto-rotate
         rotation-per-second="30deg"
-        camera-orbit="0deg 75deg 105%"
+        camera-orbit="0deg 75deg 120%"
         environment-image="neutral"
         exposure="1"
         ar-status="not-presenting"
