@@ -1,18 +1,20 @@
+import { useLanguage } from "@/context/LanguageContext";
+
 export default function LanguageSelector() {
-  // Simple direct JavaScript functions that don't rely on React state
+  const { language, setLanguage } = useLanguage();
+  
   const setLanguageToSlovak = () => {
+    setLanguage('sk');
     document.cookie = "language=sk;path=/;max-age=31536000";
-    window.location.href = window.location.pathname;
   };
 
   const setLanguageToEnglish = () => {
+    setLanguage('en');
     document.cookie = "language=en;path=/;max-age=31536000";
-    window.location.href = window.location.pathname;
   };
 
-  // Simple way to check current language
-  const isSlovak = document.cookie.includes("language=sk") || 
-    !document.cookie.includes("language=en");
+  // Check current language from context
+  const isSlovak = language === 'sk';
 
   return (
     <div className="fixed bottom-5 left-5 z-50 flex space-x-0.5">
