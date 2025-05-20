@@ -41,7 +41,7 @@ export default function HeroSection() {
       className="h-screen relative flex items-center justify-center overflow-hidden"
       style={{
         backgroundImage:
-          "url('https://images.unsplash.com/photo-1631191651949-e5537df885da?ixlib=rb-4.0.3&auto=format&fit=crop&w=2000&h=1200&q=90')",
+          "url('/img/stefan-lehner-jQSNiYd6oUM-unsplash.jpg')",
         backgroundSize: "cover",
         backgroundPosition: "center",
       }}
@@ -77,11 +77,6 @@ export default function HeroSection() {
             transition={{ type: "spring", stiffness: 300, damping: 10 }}
           >
             {t("Zažite Elektrickú Výkonnosť", "Experience Electric Performance")}
-            {language === 'sk' && (
-              <span className="block text-2xl md:text-3xl mt-2 from-gray-300 to-white bg-gradient-to-r bg-clip-text">
-                Experience Electric Performance
-              </span>
-            )}
           </motion.h1>
 
           <motion.p 
@@ -93,11 +88,6 @@ export default function HeroSection() {
             {t(
               "Objavte Teslu Model 3 Performance v Berlíne", 
               "Unleash the Tesla Model 3 Performance in Berlin"
-            )}
-            {language === 'sk' && (
-              <span className="block text-gray-300 text-lg md:text-xl mt-2">
-                Unleash the Tesla Model 3 Performance in Berlin
-              </span>
             )}
           </motion.p>
 
