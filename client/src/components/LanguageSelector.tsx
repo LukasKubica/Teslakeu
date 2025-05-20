@@ -1,49 +1,44 @@
-import { useLanguage } from "@/context/LanguageContext";
-import { useState, useEffect } from "react";
+import React from "react";
+import { getCurrentLanguage } from "@/context/LanguageContext";
 
 export default function LanguageSelector() {
-  const { language, setLanguage } = useLanguage();
-
-  // Handle language change with direct manipulation
-  const handleLanguageChange = (lang: 'sk' | 'en') => {
-    if (lang !== language) {
-      // Set in localStorage first
+  // Get the current language directly from localStorage
+  const currentLang = getCurrentLanguage();
+  
+  // Create a simple direct function that doesn't use context
+  const switchLanguage = (lang: 'sk' | 'en') => {
+    // Only process if we're changing languages
+    if (lang !== currentLang) {
+      // Set in localStorage
       localStorage.setItem('language', lang);
-      
-      // Then set in state
-      setLanguage(lang);
-      
-      // Force reload to apply changes everywhere
+      // Force reload the page to apply changes everywhere
       window.location.reload();
     }
   };
 
   return (
-    <div className="fixed top-5 right-5 z-50">
-      <div className="bg-white bg-opacity-20 backdrop-blur-lg rounded-md border border-gray-200 shadow-sm overflow-hidden">
-        <div className="flex text-sm">
+    <div className="fixed top-4 right-4 z-50">
+      <div className="bg-white bg-opacity-20 backdrop-blur-lg rounded border border-gray-200 shadow-sm">
+        <div className="flex divide-x divide-gray-200">
           <button
-            onClick={() => handleLanguageChange('sk')}
-            className={`px-3 py-1.5 font-medium transition-colors duration-200 ${
-              language === 'sk' 
+            onClick={() => switchLanguage('sk')}
+            className={`px-4 py-2 font-medium transition ${
+              currentLang === 'sk' 
                 ? 'bg-black text-white' 
                 : 'text-gray-700 hover:bg-gray-100'
             }`}
             aria-label="Slovak language"
-            aria-pressed={language === 'sk'}
           >
             SK
           </button>
-          <div className="w-px bg-gray-200"></div>
           <button
-            onClick={() => handleLanguageChange('en')}
-            className={`px-3 py-1.5 font-medium transition-colors duration-200 ${
-              language === 'en' 
+            onClick={() => switchLanguage('en')}
+            className={`px-4 py-2 font-medium transition ${
+              currentLang === 'en' 
                 ? 'bg-black text-white' 
                 : 'text-gray-700 hover:bg-gray-100'
             }`}
             aria-label="English language"
-            aria-pressed={language === 'en'}
           >
             EN
           </button>

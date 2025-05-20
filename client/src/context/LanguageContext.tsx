@@ -22,24 +22,44 @@ interface LanguageProviderProps {
   children: ReactNode;
 }
 
+// Simplified function to directly get the current language from localStorage
+export function getCurrentLanguage(): Language {
+  // Check browser storage
+  const stored = localStorage.getItem('language');
+  // Return stored value if valid, otherwise default to Slovak
+  return (stored === 'en') ? 'en' : 'sk';
+}
+
 export const LanguageProvider: React.FC<LanguageProviderProps> = ({ children }) => {
-  const [language, setLanguage] = useState<Language>('sk');
+  // Initialize with the correct language from localStorage
+  const [language, setLanguage] = useState<Language>(getCurrentLanguage());
 
   useEffect(() => {
-    // Check if there's a stored language preference, default to Slovak
+    // Initialize language preference from localStorage
     const storedLanguage = localStorage.getItem('language') as Language;
     if (storedLanguage && (storedLanguage === 'sk' || storedLanguage === 'en')) {
       setLanguage(storedLanguage);
     } else {
       // Set Slovak as default language
-      setLanguage('sk');
       localStorage.setItem('language', 'sk');
     }
+
+    // Add a storage event listener to handle language changes from other tabs
+    const handleStorageChange = (event: StorageEvent) => {
+      if (event.key === 'language' && event.newValue) {
+        if (event.newValue === 'sk' || event.newValue === 'en') {
+          setLanguage(event.newValue as Language);
+        }
+      }
+    };
+
+    window.addEventListener('storage', handleStorageChange);
+    return () => window.removeEventListener('storage', handleStorageChange);
   }, []);
 
   const handleSetLanguage = (lang: Language) => {
-    setLanguage(lang);
     localStorage.setItem('language', lang);
+    setLanguage(lang);
   };
 
   // Translation helper function
