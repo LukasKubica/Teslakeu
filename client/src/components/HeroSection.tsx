@@ -76,7 +76,7 @@ export default function HeroSection() {
             whileHover={{ scale: 1.05 }}
             transition={{ type: "spring", stiffness: 300, damping: 10 }}
           >
-            {t("Zažite Elektrickú Výkonnosť", "Experience Electric Performance")}
+            {t("Zažite Elektrinu Na Plný Výkon", "Experience Electricity At Full Power")}
           </motion.h1>
 
           <motion.p 
@@ -86,8 +86,8 @@ export default function HeroSection() {
             transition={{ duration: 0.5, delay: 0.3 }}
           >
             {t(
-              "Objavte Teslu Model 3 Performance v Berlíne", 
-              "Unleash the Tesla Model 3 Performance in Berlin"
+              "Vyskúšajte Teslu Model 3 Performance v Bratislave", 
+              "Try the Tesla Model 3 Performance in Bratislava"
             )}
           </motion.p>
 

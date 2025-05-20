@@ -44,7 +44,7 @@ export default function PricingSection() {
         { sk: "Kompletné poistenie", en: "Comprehensive insurance" },
         { sk: "Bezplatné nabíjanie", en: "Free supercharging" },
         { sk: "24/7 cestná asistencia", en: "24/7 roadside assistance" },
-        { sk: "Bezplatné doručenie v rámci Berlína", en: "Free delivery within Berlin" }
+        { sk: "Bezplatné doručenie v rámci Bratislavy", en: "Free delivery within Bratislava" }
       ],
       popular: true
     },
@@ -60,25 +60,6 @@ export default function PricingSection() {
       features: [
         { sk: "3-7 dní prenájmu", en: "3-7 days rental" },
         { sk: "1500 km v cene", en: "1500 km included" },
-        { sk: "Kompletné poistenie", en: "Comprehensive insurance" },
-        { sk: "Bezplatné nabíjanie", en: "Free supercharging" },
-        { sk: "24/7 cestná asistencia", en: "24/7 roadside assistance" },
-        { sk: "Bezplatné doručenie a vyzdvihnutie", en: "Free delivery & pickup" }
-      ],
-      popular: false
-    },
-    {
-      id: "days_7_30",
-      title: { sk: "7-30 Dní", en: "7-30 Days" },
-      subtitle: { 
-        sk: "Dlhodobý prenájom za najlepšiu cenu", 
-        en: "Long-term rental at best price" 
-      },
-      price: "€100",
-      period: { sk: "/deň", en: "/day" },
-      features: [
-        { sk: "7-30 dní prenájmu", en: "7-30 days rental" },
-        { sk: "3000 km v cene", en: "3000 km included" },
         { sk: "Kompletné poistenie", en: "Comprehensive insurance" },
         { sk: "Bezplatné nabíjanie", en: "Free supercharging" },
         { sk: "24/7 cestná asistencia", en: "24/7 roadside assistance" },

@@ -25,7 +25,7 @@ import { useLanguage } from "@/context/LanguageContext";
 import { Calendar } from "@/components/ui/calendar";
 import { format } from "date-fns";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
-import { CalendarIcon } from "lucide-react";
+import { CalendarIcon, Clock } from "lucide-react";
 import { cn } from "@/lib/utils";
 
 // Form validation schema for both languages
@@ -38,6 +38,8 @@ const createFormSchema = (language: 'sk' | 'en') => {
       phoneInvalid: "Zadajte platné telefónne číslo.",
       pickupDateRequired: "Vyberte dátum vyzdvihnutia.",
       returnDateRequired: "Vyberte dátum vrátenia.",
+      pickupTimeRequired: "Vyberte čas vyzdvihnutia.",
+      returnTimeRequired: "Vyberte čas vrátenia.",
       packageRequired: "Vyberte balík prenájmu.",
       datesInvalid: "Dátum vrátenia musí byť po dátume vyzdvihnutia."
     },
@@ -48,6 +50,8 @@ const createFormSchema = (language: 'sk' | 'en') => {
       phoneInvalid: "Please enter a valid phone number.",
       pickupDateRequired: "Please select a pickup date.",
       returnDateRequired: "Please select a return date.",
+      pickupTimeRequired: "Please select a pickup time.",
+      returnTimeRequired: "Please select a return time.",
       packageRequired: "Please select a rental package.",
       datesInvalid: "Return date must be after pickup date."
     }
@@ -63,8 +67,14 @@ const createFormSchema = (language: 'sk' | 'en') => {
     pickupDate: z.date({
       required_error: msg.pickupDateRequired,
     }),
+    pickupTime: z.string({
+      required_error: msg.pickupTimeRequired,
+    }),
     returnDate: z.date({
       required_error: msg.returnDateRequired,
+    }),
+    returnTime: z.string({
+      required_error: msg.returnTimeRequired,
     }),
     rentalPackage: z.string().min(1, { message: msg.packageRequired }),
     notes: z.string().optional(),
@@ -125,7 +135,9 @@ export default function BookingForm() {
       email: "",
       phone: "",
       pickupDate: undefined,
+      pickupTime: "",
       returnDate: undefined,
+      returnTime: "",
       rentalPackage: "",
       notes: "",
     },
@@ -133,6 +145,15 @@ export default function BookingForm() {
 
   // Watch pickup date to validate return date
   const pickupDate = form.watch("pickupDate");
+
+  // Generate time options for pickup and handover
+  const timeOptions: string[] = [];
+  for (let hour = 8; hour <= 20; hour++) {
+    timeOptions.push(`${hour}:00`);
+    if (hour < 20) {
+      timeOptions.push(`${hour}:30`);
+    }
+  }
 
   // Form submission handler
   function onSubmit(data: FormValues) {
@@ -300,6 +321,36 @@ export default function BookingForm() {
             
             <FormField
               control={form.control}
+              name="pickupTime"
+              render={({ field }) => (
+                <FormItem>
+                  <FormLabel>{t("Čas vyzdvihnutia", "Pickup Time")}</FormLabel>
+                  <Select onValueChange={field.onChange} defaultValue={field.value}>
+                    <FormControl>
+                      <SelectTrigger className="rounded-sm">
+                        <SelectValue placeholder={t("Vyberte čas", "Select a time")} />
+                      </SelectTrigger>
+                    </FormControl>
+                    <SelectContent>
+                      {timeOptions.map((time) => (
+                        <SelectItem key={time} value={time}>
+                          <div className="flex items-center">
+                            <Clock className="mr-2 h-4 w-4 opacity-70" />
+                            <span>{time}</span>
+                          </div>
+                        </SelectItem>
+                      ))}
+                    </SelectContent>
+                  </Select>
+                  <FormMessage />
+                </FormItem>
+              )}
+            />
+          </div>
+          
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <FormField
+              control={form.control}
               name="returnDate"
               render={({ field }) => (
                 <FormItem className="flex flex-col">
@@ -341,6 +392,34 @@ export default function BookingForm() {
                 </FormItem>
               )}
             />
+            
+            <FormField
+              control={form.control}
+              name="returnTime"
+              render={({ field }) => (
+                <FormItem>
+                  <FormLabel>{t("Čas vrátenia", "Return Time")}</FormLabel>
+                  <Select onValueChange={field.onChange} defaultValue={field.value}>
+                    <FormControl>
+                      <SelectTrigger className="rounded-sm">
+                        <SelectValue placeholder={t("Vyberte čas", "Select a time")} />
+                      </SelectTrigger>
+                    </FormControl>
+                    <SelectContent>
+                      {timeOptions.map((time) => (
+                        <SelectItem key={time} value={time}>
+                          <div className="flex items-center">
+                            <Clock className="mr-2 h-4 w-4 opacity-70" />
+                            <span>{time}</span>
+                          </div>
+                        </SelectItem>
+                      ))}
+                    </SelectContent>
+                  </Select>
+                  <FormMessage />
+                </FormItem>
+              )}
+            />
           </div>
           
           <FormField
@@ -364,9 +443,6 @@ export default function BookingForm() {
                     </SelectItem>
                     <SelectItem value="days_3_7">
                       {t("3-7 Dní", "3-7 Days")} (€120/{t("deň", "day")})
-                    </SelectItem>
-                    <SelectItem value="days_7_30">
-                      {t("7-30 Dní", "7-30 Days")} (€100/{t("deň", "day")})
                     </SelectItem>
                   </SelectContent>
                 </Select>
