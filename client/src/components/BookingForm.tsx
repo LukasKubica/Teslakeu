@@ -38,6 +38,7 @@ import { SiRevolut } from "react-icons/si";
 const PRICE_1_DAY = 200;  // €200/day for 1 day
 const PRICE_2_3_DAYS = 150;  // €150/day for 2-3 days
 const PRICE_3_7_DAYS = 120;  // €120/day for 3-7 days
+const DEPOSIT_FEE = 400;  // €400 deposit fee
 
 // Form validation schema for both languages
 const createFormSchema = (language: 'sk' | 'en') => {
@@ -198,6 +199,104 @@ export default function BookingForm() {
     }
   }
 
+  // Redirect to payment gateway
+  const redirectToPayment = useCallback(() => {
+    // In a real app, this would redirect to Stripe, PayPal, etc.
+    // For demo purposes, we'll simulate a redirect to a payment page
+    toast({
+      title: t("Presmerovanie na platbu", "Redirecting to payment"),
+      description: t(
+        "Presmerujeme vás na platobnú bránu...",
+        "Redirecting you to the payment gateway..."
+      ),
+    });
+    
+    // Simulate redirect with a delay
+    setTimeout(() => {
+      // This would normally be a real payment URL
+      window.location.href = "#payment-gateway";
+      
+      // Create a modal dialog to simulate payment gateway
+      const paymentModal = document.createElement('div');
+      paymentModal.className = 'fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50';
+      paymentModal.innerHTML = `
+        <div class="bg-white p-8 rounded-md max-w-md w-full">
+          <h2 class="text-2xl font-bold mb-4">${t("Platobná brána", "Payment Gateway")}</h2>
+          <div class="mb-6">
+            <div class="flex justify-between mb-2">
+              <span>${t("Celková suma", "Total Amount")}:</span>
+              <span class="font-bold">€${totalPrice + DEPOSIT_FEE}</span>
+            </div>
+            <div class="text-sm text-gray-500 mb-4">
+              ${t("Zahŕňa prenájom a vratnú zálohu €400", "Includes rental fee and €400 refundable deposit")}
+            </div>
+            
+            <div class="space-y-4">
+              <div class="border rounded-md p-3">
+                <div class="flex items-center mb-2">
+                  <input type="radio" id="card" name="payment" class="mr-2" checked>
+                  <label for="card" class="font-medium">${t("Platobná karta", "Credit Card")}</label>
+                </div>
+                <div class="grid grid-cols-1 gap-2 pl-6">
+                  <input type="text" placeholder="${t("Číslo karty", "Card number")}" class="border p-2 rounded-sm">
+                  <div class="grid grid-cols-2 gap-2">
+                    <input type="text" placeholder="MM/YY" class="border p-2 rounded-sm">
+                    <input type="text" placeholder="CVC" class="border p-2 rounded-sm">
+                  </div>
+                </div>
+              </div>
+              
+              <div class="border rounded-md p-3">
+                <div class="flex items-center">
+                  <input type="radio" id="paypal" name="payment" class="mr-2">
+                  <label for="paypal" class="font-medium">PayPal</label>
+                </div>
+              </div>
+            </div>
+          </div>
+          
+          <div class="flex justify-end space-x-2">
+            <button id="cancel-payment" class="px-4 py-2 border rounded-sm">${t("Zrušiť", "Cancel")}</button>
+            <button id="confirm-payment" class="px-4 py-2 bg-black text-white rounded-sm">${t("Potvrdiť platbu", "Confirm Payment")}</button>
+          </div>
+        </div>
+      `;
+      
+      document.body.appendChild(paymentModal);
+      
+      // Add event listeners
+      const cancelButton = document.getElementById('cancel-payment');
+      const confirmButton = document.getElementById('confirm-payment');
+      
+      if (cancelButton) {
+        cancelButton.addEventListener('click', () => {
+          document.body.removeChild(paymentModal);
+          setIsSubmitting(false);
+        });
+      }
+      
+      if (confirmButton) {
+        confirmButton.addEventListener('click', () => {
+          document.body.removeChild(paymentModal);
+          
+          toast({
+            title: t("Platba úspešná", "Payment Successful"),
+            description: t(
+              "Vaša rezervácia bola potvrdená. Skontaktujeme sa s vami ohľadom detailov vyzdvihnutia.",
+              "Your reservation has been confirmed. We'll contact you regarding pickup details."
+            ),
+          });
+          
+          form.reset();
+          setTotalPrice(null);
+          setRentalPackage("");
+          setDaysCount(0);
+          setIsSubmitting(false);
+        });
+      }
+    }, 1000);
+  }, [t, toast, totalPrice, form]);
+  
   // Form submission handler
   function onSubmit(data: FormValues) {
     setIsSubmitting(true);
@@ -208,23 +307,13 @@ export default function BookingForm() {
       rentalPackage,
       totalPrice,
       daysCount,
+      deposit: DEPOSIT_FEE,
+      totalWithDeposit: totalPrice + DEPOSIT_FEE
     };
     
-    // Simulate form submission
-    setTimeout(() => {
-      setIsSubmitting(false);
-      toast({
-        title: t("Rezervácia odoslaná", "Reservation submitted"),
-        description: t(
-          "Skontaktujeme sa s vami do 24 hodín pre potvrdenie rezervácie Model 3 Performance.",
-          "We'll contact you within 24 hours to confirm your Model 3 Performance booking."
-        ),
-      });
-      form.reset();
-      setTotalPrice(null);
-      setRentalPackage("");
-      setDaysCount(0);
-    }, 1000);
+    // In a real application, you would send this data to your backend
+    // Then redirect to payment gateway (Stripe, PayPal, etc.)
+    redirectToPayment();
   }
 
   // Custom date filter function to check if a date is unavailable
@@ -254,25 +343,68 @@ export default function BookingForm() {
     }
   };
 
-  // Handle date range selection
-  const handleDateRangeSelect = useCallback((range: { from: Date | undefined; to: Date | undefined } | undefined) => {
+  // Handle date range selection with stricter validation
+  const handleDateRangeSelect = useCallback((range: any) => {
     if (!range) return;
+    
+    // Get any existing values
+    const currentPickupDate = form.getValues("pickupDate");
+    const currentReturnDate = form.getValues("returnDate");
     
     // Validate from date is not unavailable
     const fromDate = range.from;
     if (fromDate && isDateUnavailable(fromDate)) {
+      // If trying to select an unavailable date, revert to previous selection
+      toast({
+        title: t("Dátum je nedostupný", "Date is unavailable"),
+        description: t(
+          "Tento dátum je už obsadený. Vyberte prosím iný dátum.",
+          "This date is already booked. Please select a different date."
+        ),
+        variant: "destructive"
+      });
       return; // Don't set unavailable dates
     }
     
     // Validate to date is not unavailable 
     const toDate = range.to;
     if (toDate && isDateUnavailable(toDate)) {
+      toast({
+        title: t("Dátum je nedostupný", "Date is unavailable"),
+        description: t(
+          "Dátum vrátenia je už obsadený. Vyberte prosím iný dátum.",
+          "Return date is already booked. Please select a different date."
+        ),
+        variant: "destructive"
+      });
+      
       // If the selected end date is unavailable, use only the start date
-      form.setValue("pickupDate", fromDate, { shouldValidate: true });
+      if (fromDate && !isDateUnavailable(fromDate)) {
+        form.setValue("pickupDate", fromDate, { shouldValidate: true });
+      }
       return;
     }
     
-    // Set form values directly instead of using a separate state
+    // Check dates in between (for range selection)
+    if (fromDate && toDate) {
+      let currentDate = new Date(fromDate);
+      while (currentDate <= toDate) {
+        if (isDateUnavailable(currentDate)) {
+          toast({
+            title: t("Nedostupný rozsah", "Unavailable range"),
+            description: t(
+              "Niektoré dátumy v tomto rozsahu sú už obsadené. Vyberte prosím iný rozsah.",
+              "Some dates in this range are already booked. Please select a different range."
+            ),
+            variant: "destructive"
+          });
+          return;
+        }
+        currentDate.setDate(currentDate.getDate() + 1);
+      }
+    }
+    
+    // Set form values directly
     if (fromDate) {
       form.setValue("pickupDate", fromDate, { shouldValidate: true });
     }
@@ -280,7 +412,7 @@ export default function BookingForm() {
     if (toDate) {
       form.setValue("returnDate", toDate, { shouldValidate: true });
     }
-  }, [form, isDateUnavailable]);
+  }, [form, isDateUnavailable, t, toast]);
 
   return (
     <div className="bg-white text-black p-8 rounded-sm shadow-lg">
@@ -525,9 +657,26 @@ export default function BookingForm() {
                   </span>
                 </div>
                 
+                <div className="flex justify-between items-center pt-1">
+                  <span>{t("Vratná záloha", "Refundable Deposit")}:</span>
+                  <span className="font-medium">€{DEPOSIT_FEE}</span>
+                </div>
+                
                 <div className="border-t border-gray-200 pt-2 mt-2 flex justify-between items-center font-bold">
-                  <span>{t("Celková cena (s DPH)", "Total Price (VAT included)")}:</span>
+                  <span>{t("Cena prenájmu (s DPH)", "Rental Fee (VAT included)")}:</span>
                   <span className="text-lg">€{totalPrice}</span>
+                </div>
+                
+                <div className="flex justify-between items-center font-bold">
+                  <span>{t("Celková suma na úhradu", "Total Amount Due")}:</span>
+                  <span className="text-lg text-red-600">€{totalPrice + DEPOSIT_FEE}</span>
+                </div>
+                
+                <div className="text-xs text-gray-500 mt-1">
+                  {t(
+                    "Záloha €400 bude vrátená pri odovzdaní vozidla v pôvodnom stave",
+                    "€400 deposit will be refunded upon returning the vehicle in its original condition"
+                  )}
                 </div>
               </div>
             </div>
