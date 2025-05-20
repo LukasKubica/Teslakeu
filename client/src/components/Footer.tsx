@@ -91,9 +91,38 @@ export default function Footer() {
         </div>
 
         <div className="border-t border-gray-800 pt-6 flex flex-col md:flex-row justify-between items-center">
-          <p className="text-gray-500 text-sm mb-4 md:mb-0">
-            © {new Date().getFullYear()} TeslaK.eu. {t("Všetky práva vyhradené.", "All rights reserved.")}
-          </p>
+          <div className="flex flex-col md:flex-row items-center gap-4 mb-4 md:mb-0">
+            <p className="text-gray-500 text-sm">
+              © {new Date().getFullYear()} TeslaK.eu. {t("Všetky práva vyhradené.", "All rights reserved.")}
+            </p>
+            <div className="flex space-x-4 text-sm">
+              <a href="#faq" className="text-gray-500 hover:text-white transition duration-300">
+                FAQ
+              </a>
+              <span className="text-gray-700">|</span>
+              <a 
+                href="#" 
+                onClick={(e) => {
+                  e.preventDefault();
+                  window.open('/terms.pdf', '_blank');
+                }}
+                className="text-gray-500 hover:text-white transition duration-300"
+              >
+                {t("Podmienky prenájmu", "Terms & Conditions")}
+              </a>
+              <span className="text-gray-700">|</span>
+              <a 
+                href="#" 
+                onClick={(e) => {
+                  e.preventDefault();
+                  window.open('/privacy.pdf', '_blank');
+                }}
+                className="text-gray-500 hover:text-white transition duration-300"
+              >
+                {t("Ochrana osobných údajov", "Privacy Policy")}
+              </a>
+            </div>
+          </div>
           <div className="flex space-x-4">
             <a
               href="#"

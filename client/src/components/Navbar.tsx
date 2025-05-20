@@ -104,17 +104,7 @@ export default function Navbar() {
                 {t("FAQ", "FAQ")}
               </a>
             </li>
-            <li>
-              <a
-                href="#terms"
-                className={`text-sm hover:text-gray-500 transition duration-300 ${
-                  scrolled ? "text-black" : "text-white"
-                }`}
-                onClick={() => setMobileMenuOpen(false)}
-              >
-                {t("PODMIENKY", "TERMS")}
-              </a>
-            </li>
+
             <li>
               <ContactFormDialog>
                 <button
