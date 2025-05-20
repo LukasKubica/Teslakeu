@@ -392,7 +392,11 @@ export default function BookingFormDialog({ children }: BookingFormDialogProps) 
   const validateCurrentStep = async (): Promise<boolean> => {
     if (currentStep === 1) {
       // Validate date selection
-      if (!pickupDate || !returnDate || !form.getValues("pickupTime") || !form.getValues("returnTime")) {
+      const pickupTime = form.getValues("pickupTime");
+      const returnTime = form.getValues("returnTime");
+      
+      // Validate date and time selection
+      if (!pickupDate || !returnDate || !pickupTime || !returnTime) {
         toast({
           title: t("Neúplné dátumy", "Incomplete dates"),
           description: t(
