@@ -5,7 +5,6 @@ import ExperienceSection from "@/components/ExperienceSection";
 import PricingSection from "@/components/PricingSection";
 import ContactSection from "@/components/ContactSection";
 import FAQSection from "@/components/FAQSection";
-import TermsConditionsSection from "@/components/TermsConditionsSection";
 import Footer from "@/components/Footer";
 import { useEffect } from "react";
 
@@ -46,7 +45,6 @@ export default function Home() {
       <ExperienceSection />
       <PricingSection />
       <FAQSection />
-      <TermsConditionsSection />
       <ContactSection />
       <Footer />
     </div>

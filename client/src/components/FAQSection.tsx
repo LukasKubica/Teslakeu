@@ -1,12 +1,7 @@
 import { motion, useInView } from "framer-motion";
-import { useRef } from "react";
+import { useRef, useState } from "react";
 import { useLanguage } from "../context/LanguageContext";
-import {
-  Accordion,
-  AccordionContent,
-  AccordionItem,
-  AccordionTrigger,
-} from "../components/ui/accordion";
+import { ChevronDown } from "lucide-react";
 
 export default function FAQSection() {
   const { t, language } = useLanguage();
@@ -41,7 +36,7 @@ export default function FAQSection() {
         en: "How many kilometers are included in the rental price?"
       },
       answer: {
-        sk: "Dennú ponuku zahŕňa 300 km denne, 2-3 dňový balík zahŕňa 800 km celkovo a 3-7 dňový balík zahŕňa 1500 km celkovo. Ďalšie kilometre sú spoplatnené sumou €0,30 za kilometer.",
+        sk: "Dennú ponuka zahŕňa 300 km denne, 2-3 dňový balík zahŕňa 800 km celkovo a 3-7 dňový balík zahŕňa 1500 km celkovo. Ďalšie kilometre sú spoplatnené sumou €0,30 za kilometer.",
         en: "The daily package includes 300 km per day, the 2-3 day package includes 800 km total, and the 3-7 day package includes 1500 km total. Additional kilometers are charged at €0.30 per kilometer."
       }
     },
@@ -117,6 +112,30 @@ export default function FAQSection() {
     }
   ];
 
+  // Component for the custom FAQ accordion
+  const FaqItem = ({ question, answer }: { question: string, answer: string }) => {
+    const [isOpen, setIsOpen] = useState(false);
+    
+    return (
+      <div className="border rounded-sm overflow-hidden bg-white shadow-sm transition-all duration-200">
+        <button
+          className={`w-full p-4 text-left font-medium flex justify-between items-center ${isOpen ? 'bg-gray-50' : 'bg-white'}`}
+          onClick={() => setIsOpen(!isOpen)}
+        >
+          <span>{question}</span>
+          <ChevronDown className={`transform transition-transform duration-200 h-4 w-4 ${isOpen ? 'rotate-180' : ''}`} />
+        </button>
+        <div
+          className={`overflow-hidden transition-all duration-200 ${
+            isOpen ? 'max-h-96 p-4 border-t' : 'max-h-0'
+          }`}
+        >
+          <p className="text-gray-600">{answer}</p>
+        </div>
+      </div>
+    );
+  };
+
   return (
     <section id="faq" className="py-24 bg-gray-50" ref={sectionRef}>
       <div className="container mx-auto px-6">
@@ -137,7 +156,7 @@ export default function FAQSection() {
             )}
           </p>
 
-          <Accordion type="single" collapsible className="space-y-4">
+          <div className="space-y-4">
             {faqs.map((faq, index) => (
               <motion.div
                 key={index}
@@ -145,17 +164,13 @@ export default function FAQSection() {
                 animate={isInView ? { opacity: 1, y: 0 } : { opacity: 0, y: 10 }}
                 transition={{ duration: 0.3, delay: index * 0.1 }}
               >
-                <AccordionItem value={`item-${index}`} className="border rounded-sm px-6 py-1 bg-white shadow-sm">
-                  <AccordionTrigger className="text-left font-medium py-4">
-                    {faq.question[language]}
-                  </AccordionTrigger>
-                  <AccordionContent className="text-gray-600 pb-4">
-                    {faq.answer[language]}
-                  </AccordionContent>
-                </AccordionItem>
+                <FaqItem
+                  question={faq.question[language]}
+                  answer={faq.answer[language]}
+                />
               </motion.div>
             ))}
-          </Accordion>
+          </div>
           
           <motion.div
             className="mt-12 text-center"
