@@ -4,7 +4,6 @@ import ModelsSection from "@/components/ModelsSection";
 import ExperienceSection from "@/components/ExperienceSection";
 import PricingSection from "@/components/PricingSection";
 import ContactSection from "@/components/ContactSection";
-import GallerySection from "@/components/GallerySection";
 import Footer from "@/components/Footer";
 import { useEffect } from "react";
 
@@ -43,7 +42,6 @@ export default function Home() {
       <HeroSection />
       <ModelsSection />
       <ExperienceSection />
-      <GallerySection />
       <PricingSection />
       <ContactSection />
       <Footer />

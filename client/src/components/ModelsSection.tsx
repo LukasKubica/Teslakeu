@@ -1,9 +1,8 @@
 import { motion } from "framer-motion";
 import { useInView } from "framer-motion";
-import { useRef, useEffect } from "react";
+import { useRef } from "react";
 import { Zap, Gauge, Clock, ShieldCheck, Car } from "lucide-react";
 import { useLanguage } from "@/context/LanguageContext";
-import "@google/model-viewer";
 
 export default function ModelsSection() {
   const { t, language } = useLanguage();
@@ -106,18 +105,12 @@ export default function ModelsSection() {
             animate={isInView ? { opacity: 1, x: 0 } : { opacity: 0, x: 30 }}
             transition={{ duration: 0.6, delay: 0.2 }}
           >
-            <div className="relative rounded-sm overflow-hidden shadow-2xl" style={{ height: "400px" }}>
-              {/* @ts-ignore - model-viewer is a custom element defined by @google/model-viewer */}
-              <model-viewer
-                src="https://modelviewer.dev/shared-assets/models/Tesla_Model_3.glb"
-                alt={t("3D Model Tesla Model 3 Performance", "3D Model Tesla Model 3 Performance")}
-                auto-rotate
-                camera-controls
-                shadow-intensity="1"
-                environment-image="neutral"
-                exposure="0.8"
-                style={{ width: "100%", height: "100%" }}
-              ></model-viewer>
+            <div className="relative aspect-video rounded-sm overflow-hidden shadow-2xl">
+              <img
+                src={modelData.image}
+                alt={t("Čierna Tesla Model 3 Performance", "Black Tesla Model 3 Performance")}
+                className="w-full h-full object-cover"
+              />
             </div>
           </motion.div>
         </div>
