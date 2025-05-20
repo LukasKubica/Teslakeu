@@ -2,7 +2,7 @@ import { motion, useAnimation, MotionValue, useTransform, useScroll } from "fram
 import { ChevronDown, MousePointer, Youtube, Instagram } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 import { useLanguage } from "@/context/LanguageContext";
-import BookingForm from "./BookingForm";
+import BookingFormDialog from "./BookingFormDialog";
 
 export default function HeroSection() {
   const { t, language } = useLanguage();
@@ -93,7 +93,7 @@ export default function HeroSection() {
           </motion.p>
 
           <div className="flex flex-col sm:flex-row justify-center items-center gap-4 sm:gap-2">
-            <BookingForm>
+            <BookingFormDialog>
               <motion.button
                 className="w-full sm:w-auto px-6 py-3 bg-white text-black font-medium rounded-sm hover:bg-opacity-90 transition duration-300 text-center"
                 whileHover={{ scale: 1.05, backgroundColor: "#ffffff" }}
@@ -102,7 +102,7 @@ export default function HeroSection() {
               >
                 {t("REZERVOVAŤ", "BOOK NOW")}
               </motion.button>
-            </BookingForm>
+            </BookingFormDialog>
             <motion.a
               href="#experience"
               className="w-full sm:w-auto px-6 py-3 bg-transparent border border-white text-white font-medium rounded-sm hover:bg-white hover:bg-opacity-10 transition duration-300 text-center"

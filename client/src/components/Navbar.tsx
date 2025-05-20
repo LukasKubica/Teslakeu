@@ -3,7 +3,7 @@ import { Menu, X } from "lucide-react";
 import { useLanguage } from "@/context/LanguageContext";
 import teslakLogo from "../assets/teslak-logo-no-bg.png";
 import ContactFormDialog from "./ContactFormDialog";
-import BasicBookingForm from "./BasicBookingForm";
+import BookingFormDialog from "./BookingFormDialog";
 
 export default function Navbar() {
   const { t, language } = useLanguage();
@@ -107,7 +107,7 @@ export default function Navbar() {
             </li>
           </ul>
           <div className="flex justify-center md:justify-start">
-            <BasicBookingForm>
+            <BookingFormDialog>
               <button
                 className={`inline-block mt-4 md:mt-0 md:ml-8 px-6 py-2 ${
                   scrolled 
@@ -118,7 +118,7 @@ export default function Navbar() {
               >
                 {t("REZERVOVAŤ", "BOOK NOW")}
               </button>
-            </BasicBookingForm>
+            </BookingFormDialog>
           </div>
         </div>
       </nav>
