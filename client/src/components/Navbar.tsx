@@ -34,15 +34,9 @@ export default function Navbar() {
           >
             <div className="h-8 text-3xl font-bold tracking-tighter flex items-baseline">
               {scrolled ? (
-                <>
-                  <span className="text-black">TESLAK</span>
-                  <span className="text-black text-sm">.eu</span>
-                </>
+                <span className="text-black">TESLAK</span>
               ) : (
-                <>
-                  <span className="text-white">TESLAK</span>
-                  <span className="text-white text-sm">.eu</span>
-                </>
+                <span className="text-white">TESLAK</span>
               )}
             </div>
           </a>
