@@ -1,49 +1,43 @@
-import React from "react";
-import { getCurrentLanguage } from "@/context/LanguageContext";
-
 export default function LanguageSelector() {
-  // Get the current language directly from localStorage
-  const currentLang = getCurrentLanguage();
-  
-  // Create a simple direct function that doesn't use context
-  const switchLanguage = (lang: 'sk' | 'en') => {
-    // Only process if we're changing languages
-    if (lang !== currentLang) {
-      // Set in localStorage
-      localStorage.setItem('language', lang);
-      // Force reload the page to apply changes everywhere
-      window.location.reload();
-    }
+  // Simple direct JavaScript functions that don't rely on React state
+  const setLanguageToSlovak = () => {
+    document.cookie = "language=sk;path=/;max-age=31536000";
+    window.location.href = window.location.pathname + "?lang=sk";
   };
 
+  const setLanguageToEnglish = () => {
+    document.cookie = "language=en;path=/;max-age=31536000";
+    window.location.href = window.location.pathname + "?lang=en";
+  };
+
+  // Simple way to check current language
+  const isSlovak = document.cookie.includes("language=sk") || 
+    !document.cookie.includes("language=en");
+
   return (
-    <div className="fixed top-4 right-4 z-50">
-      <div className="bg-white bg-opacity-20 backdrop-blur-lg rounded border border-gray-200 shadow-sm">
-        <div className="flex divide-x divide-gray-200">
-          <button
-            onClick={() => switchLanguage('sk')}
-            className={`px-4 py-2 font-medium transition ${
-              currentLang === 'sk' 
-                ? 'bg-black text-white' 
-                : 'text-gray-700 hover:bg-gray-100'
-            }`}
-            aria-label="Slovak language"
-          >
-            SK
-          </button>
-          <button
-            onClick={() => switchLanguage('en')}
-            className={`px-4 py-2 font-medium transition ${
-              currentLang === 'en' 
-                ? 'bg-black text-white' 
-                : 'text-gray-700 hover:bg-gray-100'
-            }`}
-            aria-label="English language"
-          >
-            EN
-          </button>
-        </div>
-      </div>
+    <div className="fixed top-5 right-5 z-50 flex space-x-1">
+      <a 
+        href="#" 
+        onClick={(e) => { e.preventDefault(); setLanguageToSlovak(); }}
+        className={`inline-block px-3 py-1 text-sm font-bold border ${
+          isSlovak 
+            ? 'bg-black text-white border-black' 
+            : 'bg-white text-black border-gray-300 hover:border-black'
+        }`}
+      >
+        SK
+      </a>
+      <a 
+        href="#" 
+        onClick={(e) => { e.preventDefault(); setLanguageToEnglish(); }}
+        className={`inline-block px-3 py-1 text-sm font-bold border ${
+          !isSlovak 
+            ? 'bg-black text-white border-black' 
+            : 'bg-white text-black border-gray-300 hover:border-black'
+        }`}
+      >
+        EN
+      </a>
     </div>
   );
 }

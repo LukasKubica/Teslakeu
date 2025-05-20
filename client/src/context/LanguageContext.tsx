@@ -22,45 +22,37 @@ interface LanguageProviderProps {
   children: ReactNode;
 }
 
-// Simplified function to directly get the current language from localStorage
-export function getCurrentLanguage(): Language {
-  // Check browser storage
-  const stored = localStorage.getItem('language');
-  // Return stored value if valid, otherwise default to Slovak
-  return (stored === 'en') ? 'en' : 'sk';
+// Get the current language from cookies and URL parameters
+function getCurrentLanguage(): Language {
+  // Check URL parameters first
+  const urlParams = new URLSearchParams(window.location.search);
+  const langParam = urlParams.get('lang');
+  
+  if (langParam === 'en') return 'en';
+  if (langParam === 'sk') return 'sk';
+  
+  // Then check cookies
+  const cookies = document.cookie.split(';');
+  for (let i = 0; i < cookies.length; i++) {
+    const cookie = cookies[i].trim();
+    if (cookie.startsWith('language=')) {
+      const value = cookie.substring('language='.length, cookie.length);
+      if (value === 'en') return 'en';
+      if (value === 'sk') return 'sk';
+    }
+  }
+  
+  // Default to Slovak
+  return 'sk';
 }
 
 export const LanguageProvider: React.FC<LanguageProviderProps> = ({ children }) => {
-  // Initialize with the correct language from localStorage
-  const [language, setLanguage] = useState<Language>(getCurrentLanguage());
+  const [language, setLanguage] = useState<Language>('sk');
 
   useEffect(() => {
-    // Initialize language preference from localStorage
-    const storedLanguage = localStorage.getItem('language') as Language;
-    if (storedLanguage && (storedLanguage === 'sk' || storedLanguage === 'en')) {
-      setLanguage(storedLanguage);
-    } else {
-      // Set Slovak as default language
-      localStorage.setItem('language', 'sk');
-    }
-
-    // Add a storage event listener to handle language changes from other tabs
-    const handleStorageChange = (event: StorageEvent) => {
-      if (event.key === 'language' && event.newValue) {
-        if (event.newValue === 'sk' || event.newValue === 'en') {
-          setLanguage(event.newValue as Language);
-        }
-      }
-    };
-
-    window.addEventListener('storage', handleStorageChange);
-    return () => window.removeEventListener('storage', handleStorageChange);
+    // Set the initial language on client-side
+    setLanguage(getCurrentLanguage());
   }, []);
-
-  const handleSetLanguage = (lang: Language) => {
-    localStorage.setItem('language', lang);
-    setLanguage(lang);
-  };
 
   // Translation helper function
   const t = (sk: string, en: string) => {
@@ -71,7 +63,7 @@ export const LanguageProvider: React.FC<LanguageProviderProps> = ({ children }) 
     <LanguageContext.Provider
       value={{
         language,
-        setLanguage: handleSetLanguage,
+        setLanguage,
         t,
       }}
     >
