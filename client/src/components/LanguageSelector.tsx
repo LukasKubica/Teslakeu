@@ -3,46 +3,52 @@ import { useState, useEffect } from "react";
 
 export default function LanguageSelector() {
   const { language, setLanguage } = useLanguage();
-  const [mounted, setMounted] = useState(false);
 
-  // Ensure component only renders client-side to avoid hydration issues
-  useEffect(() => {
-    setMounted(true);
-  }, []);
-
-  // Handle language change
-  const changeLanguage = (lang: 'sk' | 'en') => {
-    setLanguage(lang);
-    // Force reload to ensure all components update their language
-    window.location.reload();
+  // Handle language change with direct manipulation
+  const handleLanguageChange = (lang: 'sk' | 'en') => {
+    if (lang !== language) {
+      // Set in localStorage first
+      localStorage.setItem('language', lang);
+      
+      // Then set in state
+      setLanguage(lang);
+      
+      // Force reload to apply changes everywhere
+      window.location.reload();
+    }
   };
 
-  if (!mounted) return null;
-
   return (
-    <div className="fixed top-4 right-4 z-50 flex space-x-2 md:right-10">
-      <button
-        className={`w-10 h-10 text-sm font-medium rounded-full ${
-          language === 'sk' 
-            ? 'bg-black text-white' 
-            : 'bg-white text-black bg-opacity-70 backdrop-blur-sm'
-        }`}
-        onClick={() => changeLanguage('sk')}
-        aria-label="Slovak language"
-      >
-        SK
-      </button>
-      <button
-        className={`w-10 h-10 text-sm font-medium rounded-full ${
-          language === 'en' 
-            ? 'bg-black text-white' 
-            : 'bg-white text-black bg-opacity-70 backdrop-blur-sm'
-        }`}
-        onClick={() => changeLanguage('en')}
-        aria-label="English language"
-      >
-        EN
-      </button>
+    <div className="fixed top-5 right-5 z-50">
+      <div className="bg-white bg-opacity-20 backdrop-blur-lg rounded-md border border-gray-200 shadow-sm overflow-hidden">
+        <div className="flex text-sm">
+          <button
+            onClick={() => handleLanguageChange('sk')}
+            className={`px-3 py-1.5 font-medium transition-colors duration-200 ${
+              language === 'sk' 
+                ? 'bg-black text-white' 
+                : 'text-gray-700 hover:bg-gray-100'
+            }`}
+            aria-label="Slovak language"
+            aria-pressed={language === 'sk'}
+          >
+            SK
+          </button>
+          <div className="w-px bg-gray-200"></div>
+          <button
+            onClick={() => handleLanguageChange('en')}
+            className={`px-3 py-1.5 font-medium transition-colors duration-200 ${
+              language === 'en' 
+                ? 'bg-black text-white' 
+                : 'text-gray-700 hover:bg-gray-100'
+            }`}
+            aria-label="English language"
+            aria-pressed={language === 'en'}
+          >
+            EN
+          </button>
+        </div>
+      </div>
     </div>
   );
 }
