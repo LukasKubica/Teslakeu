@@ -1,37 +1,36 @@
 import { useLanguage } from "@/context/LanguageContext";
-import { motion } from "framer-motion";
+import { useState, useEffect } from "react";
+import { Globe } from "lucide-react";
 
 export default function LanguageSelector() {
   const { language, setLanguage } = useLanguage();
+  const [mounted, setMounted] = useState(false);
+
+  // Ensure component only renders client-side to avoid hydration issues
+  useEffect(() => {
+    setMounted(true);
+  }, []);
+
+  // Handle language toggle
+  const toggleLanguage = () => {
+    const newLang = language === 'sk' ? 'en' : 'sk';
+    setLanguage(newLang);
+    // Force refresh the page to ensure all components use the new language
+    window.location.reload();
+  };
+
+  if (!mounted) return null;
 
   return (
-    <div className="fixed top-4 right-4 z-50 flex space-x-2 md:right-10">
-      <motion.button
-        className={`w-8 h-8 text-xs font-medium rounded-sm ${
-          language === 'sk' 
-            ? 'bg-black text-white' 
-            : 'bg-white text-black bg-opacity-70 backdrop-blur-sm'
-        }`}
-        whileHover={{ scale: 1.1 }}
-        whileTap={{ scale: 0.95 }}
-        onClick={() => setLanguage('sk')}
-        aria-label="Slovak language"
+    <div className="fixed top-4 right-4 z-50 md:right-8">
+      <button
+        className="flex items-center bg-black text-white px-3 py-2 rounded shadow-md hover:bg-gray-800 transition-colors"
+        onClick={toggleLanguage}
+        aria-label="Toggle language"
       >
-        SK
-      </motion.button>
-      <motion.button
-        className={`w-8 h-8 text-xs font-medium rounded-sm ${
-          language === 'en' 
-            ? 'bg-black text-white' 
-            : 'bg-white text-black bg-opacity-70 backdrop-blur-sm'
-        }`}
-        whileHover={{ scale: 1.1 }}
-        whileTap={{ scale: 0.95 }}
-        onClick={() => setLanguage('en')}
-        aria-label="English language"
-      >
-        EN
-      </motion.button>
+        <Globe className="h-4 w-4 mr-2" />
+        <span className="text-xs font-semibold">{language === 'sk' ? 'SK' : 'EN'}</span>
+      </button>
     </div>
   );
 }
