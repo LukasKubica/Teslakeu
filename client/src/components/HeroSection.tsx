@@ -1,5 +1,5 @@
 import { motion, useAnimation, MotionValue, useTransform, useScroll } from "framer-motion";
-import { ChevronDown, MousePointer } from "lucide-react";
+import { ChevronDown, MousePointer, Youtube, Instagram } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 import { useLanguage } from "@/context/LanguageContext";
 
@@ -122,6 +122,26 @@ export default function HeroSection() {
             <span className="text-sm">{t("Pohybujte myšou pre interaktívny efekt", "Move your cursor for interactive effect")}</span>
           </motion.div>
         </motion.div>
+      </div>
+
+      {/* Social Media Icons */}
+      <div className="fixed bottom-5 right-5 z-50 flex space-x-2">
+        <a 
+          href="https://instagram.com" 
+          target="_blank" 
+          rel="noopener noreferrer"
+          className="bg-black bg-opacity-30 p-2 hover:bg-opacity-50 text-white transition-all duration-200"
+        >
+          <Instagram className="h-4 w-4" />
+        </a>
+        <a 
+          href="https://youtube.com" 
+          target="_blank" 
+          rel="noopener noreferrer"
+          className="bg-black bg-opacity-30 p-2 hover:bg-opacity-50 text-white transition-all duration-200"
+        >
+          <Youtube className="h-4 w-4" />
+        </a>
       </div>
 
       <div className="absolute bottom-8 left-0 right-0 text-center">

@@ -2,12 +2,12 @@ export default function LanguageSelector() {
   // Simple direct JavaScript functions that don't rely on React state
   const setLanguageToSlovak = () => {
     document.cookie = "language=sk;path=/;max-age=31536000";
-    window.location.href = window.location.pathname + "?lang=sk";
+    window.location.href = window.location.pathname;
   };
 
   const setLanguageToEnglish = () => {
     document.cookie = "language=en;path=/;max-age=31536000";
-    window.location.href = window.location.pathname + "?lang=en";
+    window.location.href = window.location.pathname;
   };
 
   // Simple way to check current language
@@ -16,28 +16,26 @@ export default function LanguageSelector() {
 
   return (
     <div className="fixed bottom-5 left-5 z-50 flex space-x-0.5">
-      <a 
-        href="#" 
-        onClick={(e) => { e.preventDefault(); setLanguageToSlovak(); }}
-        className={`inline-block px-3 py-1 text-xs font-medium ${
+      <button 
+        onClick={setLanguageToSlovak}
+        className={`px-3 py-1 text-xs font-medium ${
           isSlovak 
             ? 'bg-black bg-opacity-80 text-white' 
             : 'bg-black bg-opacity-30 text-white hover:bg-opacity-50'
         }`}
       >
         SK
-      </a>
-      <a 
-        href="#" 
-        onClick={(e) => { e.preventDefault(); setLanguageToEnglish(); }}
-        className={`inline-block px-3 py-1 text-xs font-medium ${
+      </button>
+      <button 
+        onClick={setLanguageToEnglish}
+        className={`px-3 py-1 text-xs font-medium ${
           !isSlovak 
             ? 'bg-black bg-opacity-80 text-white' 
             : 'bg-black bg-opacity-30 text-white hover:bg-opacity-50'
         }`}
       >
         EN
-      </a>
+      </button>
     </div>
   );
 }
