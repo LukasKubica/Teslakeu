@@ -122,11 +122,12 @@ export default function ModelsSection() {
             transition={{ duration: 0.6, delay: 0.2 }}
           >
             <div className="relative aspect-video rounded-sm overflow-hidden shadow-2xl">
-              <img
-                src={modelData.image}
-                alt={t("Čierna Tesla Model 3 Performance", "Black Tesla Model 3 Performance")}
-                className="w-full h-full object-cover"
-              />
+              <div className="w-full h-full relative">
+                <TeslaModel3DViewer className="h-full" />
+                <div className="absolute bottom-2 right-2 bg-black bg-opacity-50 text-white text-xs px-2 py-1 rounded">
+                  {t("Interaktívny 3D model - otáčajte a približujte", "Interactive 3D model - rotate and zoom")}
+                </div>
+              </div>
             </div>
           </motion.div>
         </div>
