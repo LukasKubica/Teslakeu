@@ -9,32 +9,31 @@ export default function ContactSection() {
   const isInView = useInView(sectionRef, { once: true, amount: 0.2 });
 
   return (
-    <section id="book-now" className="py-20 bg-black text-white" ref={sectionRef}>
+    <section id="book-now" className="py-24 bg-black text-white" ref={sectionRef}>
       <div className="container mx-auto px-6">
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-10">
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-12">
           <motion.div
             initial={{ opacity: 0, x: -30 }}
             animate={isInView ? { opacity: 1, x: 0 } : { opacity: 0, x: -30 }}
             transition={{ duration: 0.6 }}
           >
             <h2 className="text-3xl md:text-4xl font-bold mb-6">
-              Ready to Experience Tesla?
+              Ready to Experience the Model 3 Performance?
             </h2>
             <p className="text-gray-400 mb-8">
-              Fill out the form and our team will get back to you within 24
-              hours to confirm your reservation.
+              Reserve your black Tesla Model 3 Performance today. Our team will contact you within 24 hours to confirm your reservation and provide further details.
             </p>
 
-            <div className="space-y-6">
+            <div className="space-y-8">
               <div>
-                <h3 className="text-xl font-semibold mb-4">
+                <h3 className="text-xl font-medium mb-4">
                   Contact Information
                 </h3>
-                <p className="flex items-center text-gray-400 mb-2">
+                <p className="flex items-center text-gray-400 mb-3">
                   <MapPin className="h-5 w-5 mr-3" />
                   Hauptstraße 17, 10117 Berlin, Germany
                 </p>
-                <p className="flex items-center text-gray-400 mb-2">
+                <p className="flex items-center text-gray-400 mb-3">
                   <Phone className="h-5 w-5 mr-3" />
                   +49 30 1234 5678
                 </p>
@@ -45,7 +44,7 @@ export default function ContactSection() {
               </div>
 
               <div>
-                <h3 className="text-xl font-semibold mb-4">
+                <h3 className="text-xl font-medium mb-4">
                   Hours of Operation
                 </h3>
                 <p className="text-gray-400 mb-2">
@@ -56,25 +55,30 @@ export default function ContactSection() {
                 </p>
               </div>
 
-              <div className="flex space-x-4">
-                <a
-                  href="#"
-                  className="text-white hover:text-gray-400 transition duration-300"
-                >
-                  <Facebook className="h-5 w-5" />
-                </a>
-                <a
-                  href="#"
-                  className="text-white hover:text-gray-400 transition duration-300"
-                >
-                  <Instagram className="h-5 w-5" />
-                </a>
-                <a
-                  href="#"
-                  className="text-white hover:text-gray-400 transition duration-300"
-                >
-                  <Twitter className="h-5 w-5" />
-                </a>
+              <div className="pt-2">
+                <h3 className="text-xl font-medium mb-4">
+                  Follow Us
+                </h3>
+                <div className="flex space-x-5">
+                  <a
+                    href="#"
+                    className="text-white hover:text-gray-400 transition duration-300"
+                  >
+                    <Facebook className="h-5 w-5" />
+                  </a>
+                  <a
+                    href="#"
+                    className="text-white hover:text-gray-400 transition duration-300"
+                  >
+                    <Instagram className="h-5 w-5" />
+                  </a>
+                  <a
+                    href="#"
+                    className="text-white hover:text-gray-400 transition duration-300"
+                  >
+                    <Twitter className="h-5 w-5" />
+                  </a>
+                </div>
               </div>
             </div>
           </motion.div>
