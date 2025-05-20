@@ -4,7 +4,6 @@ import {
   Mail, 
   Facebook, 
   Instagram, 
-  Twitter, 
   Linkedin 
 } from "lucide-react";
 import { useLanguage } from "@/context/LanguageContext";
@@ -20,59 +19,38 @@ export default function Footer() {
             <h4 className="text-xl font-medium mb-4">TeslaK<span className="text-sm">.eu</span></h4>
             <p className="text-gray-400 text-sm">
               {t(
-                "Prémiový prenájom Tesla Model 3 Performance v Berlíne. Zažite elektrický výkon v jeho najlepšej forme.",
-                "Premium Tesla Model 3 Performance rental in Berlin. Experience electric performance at its finest."
+                "Prémiový prenájom Tesla Model 3 Performance v Bratislave. Zažite elektrický výkon v jeho najlepšej forme.",
+                "Premium Tesla Model 3 Performance rental in Bratislava. Experience electric performance at its finest."
               )}
             </p>
           </div>
-
+          
           <div>
-            <h4 className="font-medium mb-4">{t("Navigácia", "Navigate")}</h4>
+            <h4 className="font-medium mb-4">{t("Navigácia", "Navigation")}</h4>
             <ul className="space-y-2 text-sm text-gray-400">
               <li>
-                <a href="#models" className="hover:text-white transition duration-300">
-                  Model 3 Performance
+                <a href="#" className="hover:text-white transition-colors duration-300">
+                  {t("Domov", "Home")}
                 </a>
               </li>
               <li>
-                <a href="#experience" className="hover:text-white transition duration-300">
-                  {t("Zážitok", "The Experience")}
+                <a href="#experience" className="hover:text-white transition-colors duration-300">
+                  {t("Zážitok", "Experience")}
                 </a>
               </li>
               <li>
-                <a href="#pricing" className="hover:text-white transition duration-300">
+                <a href="#model" className="hover:text-white transition-colors duration-300">
+                  {t("Model", "Model")}
+                </a>
+              </li>
+              <li>
+                <a href="#pricing" className="hover:text-white transition-colors duration-300">
                   {t("Cenník", "Pricing")}
                 </a>
               </li>
               <li>
-                <a href="#book-now" className="hover:text-white transition duration-300">
-                  {t("Rezervovať", "Reserve Now")}
-                </a>
-              </li>
-            </ul>
-          </div>
-
-          <div>
-            <h4 className="font-medium mb-4">{t("Informácie", "Information")}</h4>
-            <ul className="space-y-2 text-sm text-gray-400">
-              <li>
-                <a href="#" className="hover:text-white transition duration-300">
-                  {t("Podmienky", "Terms & Conditions")}
-                </a>
-              </li>
-              <li>
-                <a href="#" className="hover:text-white transition duration-300">
-                  {t("Ochrana Súkromia", "Privacy Policy")}
-                </a>
-              </li>
-              <li>
-                <a href="#" className="hover:text-white transition duration-300">
-                  {t("Časté Otázky", "FAQ")}
-                </a>
-              </li>
-              <li>
-                <a href="#" className="hover:text-white transition duration-300">
-                  {t("O Nás", "About Us")}
+                <a href="#book-now" className="hover:text-white transition-colors duration-300">
+                  {t("Rezervácia", "Book Now")}
                 </a>
               </li>
             </ul>
@@ -83,15 +61,30 @@ export default function Footer() {
             <ul className="space-y-2 text-sm text-gray-400">
               <li className="flex items-start">
                 <MapPin className="h-4 w-4 mt-1 mr-2" />
-                <span>Hauptstraße 17, 10117 Berlin, Germany</span>
+                <span>Vajnorská 135, 83104 Bratislava</span>
               </li>
               <li className="flex items-center">
                 <Phone className="h-4 w-4 mr-2" />
-                <span>+49 30 1234 5678</span>
+                <span>+421 908 806 486</span>
               </li>
               <li className="flex items-center">
                 <Mail className="h-4 w-4 mr-2" />
                 <span>info@teslak.eu</span>
+              </li>
+            </ul>
+          </div>
+
+          <div>
+            <h4 className="font-medium mb-4">{t("Otváracie Hodiny", "Opening Hours")}</h4>
+            <ul className="space-y-2 text-sm text-gray-400">
+              <li>
+                {t("Pondelok - Piatok:", "Monday - Friday:")} <span className="font-medium">9:00 - 19:00</span>
+              </li>
+              <li>
+                {t("Sobota:", "Saturday:")} <span className="font-medium">10:00 - 17:00</span>
+              </li>
+              <li>
+                {t("Nedeľa:", "Sunday:")} <span className="font-medium">10:00 - 15:00</span>
               </li>
             </ul>
           </div>
@@ -113,12 +106,6 @@ export default function Footer() {
               className="text-gray-500 hover:text-white transition duration-300"
             >
               <Instagram className="h-4 w-4" />
-            </a>
-            <a
-              href="#"
-              className="text-gray-500 hover:text-white transition duration-300"
-            >
-              <Twitter className="h-4 w-4" />
             </a>
             <a
               href="#"

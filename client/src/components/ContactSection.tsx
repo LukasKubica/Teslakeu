@@ -2,7 +2,7 @@ import { motion } from "framer-motion";
 import { useInView } from "framer-motion";
 import { useRef } from "react";
 import BookingForm from "./BookingForm";
-import { MapPin, Phone, Mail, Facebook, Instagram, Twitter } from "lucide-react";
+import { MapPin, Phone, Mail, Facebook, Instagram } from "lucide-react";
 import { useLanguage } from "@/context/LanguageContext";
 
 export default function ContactSection() {
@@ -36,11 +36,11 @@ export default function ContactSection() {
                 </h3>
                 <p className="flex items-center text-gray-400 mb-3">
                   <MapPin className="h-5 w-5 mr-3" />
-                  Hauptstraße 17, 10117 Berlin, Germany
+                  Vajnorská 135, 83104 Bratislava
                 </p>
                 <p className="flex items-center text-gray-400 mb-3">
                   <Phone className="h-5 w-5 mr-3" />
-                  +49 30 1234 5678
+                  +421 908 806 486
                 </p>
                 <p className="flex items-center text-gray-400">
                   <Mail className="h-5 w-5 mr-3" />
@@ -76,12 +76,6 @@ export default function ContactSection() {
                     className="text-white hover:text-gray-400 transition duration-300"
                   >
                     <Instagram className="h-5 w-5" />
-                  </a>
-                  <a
-                    href="#"
-                    className="text-white hover:text-gray-400 transition duration-300"
-                  >
-                    <Twitter className="h-5 w-5" />
                   </a>
                 </div>
               </div>
