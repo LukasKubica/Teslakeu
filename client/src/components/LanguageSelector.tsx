@@ -5,7 +5,7 @@ export default function LanguageSelector() {
   const { language, setLanguage } = useLanguage();
 
   return (
-    <div className="fixed top-4 right-10 z-50 flex space-x-2">
+    <div className="fixed top-4 right-4 z-50 flex space-x-2 md:right-10">
       <motion.button
         className={`w-8 h-8 text-xs font-medium rounded-sm ${
           language === 'sk' 

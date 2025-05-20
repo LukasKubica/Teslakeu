@@ -3,8 +3,10 @@ import { useInView } from "framer-motion";
 import { useRef } from "react";
 import BookingForm from "./BookingForm";
 import { MapPin, Phone, Mail, Facebook, Instagram, Twitter } from "lucide-react";
+import { useLanguage } from "@/context/LanguageContext";
 
 export default function ContactSection() {
+  const { t } = useLanguage();
   const sectionRef = useRef(null);
   const isInView = useInView(sectionRef, { once: true, amount: 0.2 });
 
@@ -18,16 +20,19 @@ export default function ContactSection() {
             transition={{ duration: 0.6 }}
           >
             <h2 className="text-3xl md:text-4xl font-bold mb-6">
-              Ready to Experience the Model 3 Performance?
+              {t("Pripravení zažiť Model 3 Performance?", "Ready to Experience the Model 3 Performance?")}
             </h2>
             <p className="text-gray-400 mb-8">
-              Reserve your black Tesla Model 3 Performance today. Our team will contact you within 24 hours to confirm your reservation and provide further details.
+              {t(
+                "Rezervujte si čiernu Teslu Model 3 Performance ešte dnes. Náš tím vás bude kontaktovať do 24 hodín, aby potvrdil vašu rezerváciu a poskytol ďalšie podrobnosti.",
+                "Reserve your black Tesla Model 3 Performance today. Our team will contact you within 24 hours to confirm your reservation and provide further details."
+              )}
             </p>
 
             <div className="space-y-8">
               <div>
                 <h3 className="text-xl font-medium mb-4">
-                  Contact Information
+                  {t("Kontaktné Informácie", "Contact Information")}
                 </h3>
                 <p className="flex items-center text-gray-400 mb-3">
                   <MapPin className="h-5 w-5 mr-3" />
@@ -45,19 +50,19 @@ export default function ContactSection() {
 
               <div>
                 <h3 className="text-xl font-medium mb-4">
-                  Hours of Operation
+                  {t("Otváracie Hodiny", "Hours of Operation")}
                 </h3>
                 <p className="text-gray-400 mb-2">
-                  Monday - Friday: 9:00 AM - 7:00 PM
+                  {t("Pondelok - Piatok: 9:00 - 19:00", "Monday - Friday: 9:00 AM - 7:00 PM")}
                 </p>
                 <p className="text-gray-400">
-                  Saturday - Sunday: 10:00 AM - 5:00 PM
+                  {t("Sobota - Nedeľa: 10:00 - 17:00", "Saturday - Sunday: 10:00 AM - 5:00 PM")}
                 </p>
               </div>
 
               <div className="pt-2">
                 <h3 className="text-xl font-medium mb-4">
-                  Follow Us
+                  {t("Sledujte Nás", "Follow Us")}
                 </h3>
                 <div className="flex space-x-5">
                   <a

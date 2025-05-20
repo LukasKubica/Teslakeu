@@ -21,38 +21,54 @@ import {
 } from "@/components/ui/select";
 import { useToast } from "@/hooks/use-toast";
 import { useState } from "react";
+import { useLanguage } from "@/context/LanguageContext";
 
-// Form validation schema
-const formSchema = z.object({
-  firstName: z.string().min(2, {
-    message: "First name must be at least 2 characters.",
-  }),
-  lastName: z.string().min(2, {
-    message: "Last name must be at least 2 characters.",
-  }),
-  email: z.string().email({
-    message: "Please enter a valid email address.",
-  }),
-  phone: z.string().min(6, {
-    message: "Please enter a valid phone number.",
-  }),
-  pickupDate: z.string().min(1, {
-    message: "Please select a pickup date.",
-  }),
-  returnDate: z.string().min(1, {
-    message: "Please select a return date.",
-  }),
-  rentalPackage: z.string().min(1, {
-    message: "Please select a rental package.",
-  }),
-  notes: z.string().optional(),
-});
+// Form validation schema for both languages
+const createFormSchema = (language: 'sk' | 'en') => {
+  const messages = {
+    sk: {
+      firstNameMin: "Meno musí mať aspoň 2 znaky.",
+      lastNameMin: "Priezvisko musí mať aspoň 2 znaky.",
+      emailInvalid: "Zadajte platnú e-mailovú adresu.",
+      phoneInvalid: "Zadajte platné telefónne číslo.",
+      pickupDateRequired: "Vyberte dátum vyzdvihnutia.",
+      returnDateRequired: "Vyberte dátum vrátenia.",
+      packageRequired: "Vyberte balík prenájmu."
+    },
+    en: {
+      firstNameMin: "First name must be at least 2 characters.",
+      lastNameMin: "Last name must be at least 2 characters.",
+      emailInvalid: "Please enter a valid email address.",
+      phoneInvalid: "Please enter a valid phone number.",
+      pickupDateRequired: "Please select a pickup date.",
+      returnDateRequired: "Please select a return date.",
+      packageRequired: "Please select a rental package."
+    }
+  };
 
-type FormValues = z.infer<typeof formSchema>;
+  const msg = messages[language];
+
+  return z.object({
+    firstName: z.string().min(2, { message: msg.firstNameMin }),
+    lastName: z.string().min(2, { message: msg.lastNameMin }),
+    email: z.string().email({ message: msg.emailInvalid }),
+    phone: z.string().min(6, { message: msg.phoneInvalid }),
+    pickupDate: z.string().min(1, { message: msg.pickupDateRequired }),
+    returnDate: z.string().min(1, { message: msg.returnDateRequired }),
+    rentalPackage: z.string().min(1, { message: msg.packageRequired }),
+    notes: z.string().optional(),
+  });
+};
+
+type FormValues = z.infer<ReturnType<typeof createFormSchema>>;
 
 export default function BookingForm() {
+  const { t, language } = useLanguage();
   const { toast } = useToast();
   const [isSubmitting, setIsSubmitting] = useState(false);
+
+  // Create form schema based on current language
+  const formSchema = createFormSchema(language);
 
   // Initialize form with default values
   const form = useForm<FormValues>({
@@ -77,8 +93,11 @@ export default function BookingForm() {
     setTimeout(() => {
       setIsSubmitting(false);
       toast({
-        title: "Reservation submitted",
-        description: "We'll contact you within 24 hours to confirm your Model 3 Performance booking.",
+        title: t("Rezervácia odoslaná", "Reservation submitted"),
+        description: t(
+          "Skontaktujeme sa s vami do 24 hodín pre potvrdenie rezervácie Model 3 Performance.",
+          "We'll contact you within 24 hours to confirm your Model 3 Performance booking."
+        ),
       });
       form.reset();
     }, 1000);
@@ -86,7 +105,9 @@ export default function BookingForm() {
 
   return (
     <div className="bg-white text-black p-8 rounded-sm shadow-lg">
-      <h3 className="text-2xl font-bold mb-6 text-center">Reserve Your Model 3 Performance</h3>
+      <h3 className="text-2xl font-bold mb-6 text-center">
+        {t("Rezervujte si Model 3 Performance", "Reserve Your Model 3 Performance")}
+      </h3>
       
       <Form {...form}>
         <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-4">
@@ -96,9 +117,13 @@ export default function BookingForm() {
               name="firstName"
               render={({ field }) => (
                 <FormItem>
-                  <FormLabel>First Name</FormLabel>
+                  <FormLabel>{t("Meno", "First Name")}</FormLabel>
                   <FormControl>
-                    <Input placeholder="First name" {...field} className="rounded-sm" />
+                    <Input 
+                      placeholder={t("Meno", "First name")} 
+                      {...field} 
+                      className="rounded-sm" 
+                    />
                   </FormControl>
                   <FormMessage />
                 </FormItem>
@@ -110,9 +135,13 @@ export default function BookingForm() {
               name="lastName"
               render={({ field }) => (
                 <FormItem>
-                  <FormLabel>Last Name</FormLabel>
+                  <FormLabel>{t("Priezvisko", "Last Name")}</FormLabel>
                   <FormControl>
-                    <Input placeholder="Last name" {...field} className="rounded-sm" />
+                    <Input 
+                      placeholder={t("Priezvisko", "Last name")} 
+                      {...field} 
+                      className="rounded-sm" 
+                    />
                   </FormControl>
                   <FormMessage />
                 </FormItem>
@@ -127,7 +156,12 @@ export default function BookingForm() {
               <FormItem>
                 <FormLabel>Email</FormLabel>
                 <FormControl>
-                  <Input type="email" placeholder="Email address" {...field} className="rounded-sm" />
+                  <Input 
+                    type="email" 
+                    placeholder={t("Emailová adresa", "Email address")} 
+                    {...field} 
+                    className="rounded-sm" 
+                  />
                 </FormControl>
                 <FormMessage />
               </FormItem>
@@ -139,9 +173,14 @@ export default function BookingForm() {
             name="phone"
             render={({ field }) => (
               <FormItem>
-                <FormLabel>Phone</FormLabel>
+                <FormLabel>{t("Telefón", "Phone")}</FormLabel>
                 <FormControl>
-                  <Input type="tel" placeholder="Phone number" {...field} className="rounded-sm" />
+                  <Input 
+                    type="tel" 
+                    placeholder={t("Telefónne číslo", "Phone number")} 
+                    {...field} 
+                    className="rounded-sm" 
+                  />
                 </FormControl>
                 <FormMessage />
               </FormItem>
@@ -154,7 +193,7 @@ export default function BookingForm() {
               name="pickupDate"
               render={({ field }) => (
                 <FormItem>
-                  <FormLabel>Pickup Date</FormLabel>
+                  <FormLabel>{t("Dátum vyzdvihnutia", "Pickup Date")}</FormLabel>
                   <FormControl>
                     <Input type="date" {...field} className="rounded-sm" />
                   </FormControl>
@@ -168,7 +207,7 @@ export default function BookingForm() {
               name="returnDate"
               render={({ field }) => (
                 <FormItem>
-                  <FormLabel>Return Date</FormLabel>
+                  <FormLabel>{t("Dátum vrátenia", "Return Date")}</FormLabel>
                   <FormControl>
                     <Input type="date" {...field} className="rounded-sm" />
                   </FormControl>
@@ -183,17 +222,23 @@ export default function BookingForm() {
             name="rentalPackage"
             render={({ field }) => (
               <FormItem>
-                <FormLabel>Rental Package</FormLabel>
+                <FormLabel>{t("Balík prenájmu", "Rental Package")}</FormLabel>
                 <Select onValueChange={field.onChange} defaultValue={field.value}>
                   <FormControl>
                     <SelectTrigger className="rounded-sm">
-                      <SelectValue placeholder="Select a package" />
+                      <SelectValue placeholder={t("Vyberte balík", "Select a package")} />
                     </SelectTrigger>
                   </FormControl>
                   <SelectContent>
-                    <SelectItem value="day_experience">Day Experience (€180/day)</SelectItem>
-                    <SelectItem value="weekend_performance">Weekend Performance (€450/weekend)</SelectItem>
-                    <SelectItem value="week_of_power">Week of Power (€980/week)</SelectItem>
+                    <SelectItem value="day_experience">
+                      {t("Jednodňový Zážitok", "Day Experience")} (€180/{t("deň", "day")})
+                    </SelectItem>
+                    <SelectItem value="weekend_performance">
+                      {t("Víkendový Výkon", "Weekend Performance")} (€450/{t("víkend", "weekend")})
+                    </SelectItem>
+                    <SelectItem value="week_of_power">
+                      {t("Týždeň Výkonu", "Week of Power")} (€980/{t("týždeň", "week")})
+                    </SelectItem>
                   </SelectContent>
                 </Select>
                 <FormMessage />
@@ -206,10 +251,10 @@ export default function BookingForm() {
             name="notes"
             render={({ field }) => (
               <FormItem>
-                <FormLabel>Additional Requests</FormLabel>
+                <FormLabel>{t("Ďalšie požiadavky", "Additional Requests")}</FormLabel>
                 <FormControl>
                   <Textarea 
-                    placeholder="Any special requests or questions?" 
+                    placeholder={t("Špeciálne požiadavky alebo otázky?", "Any special requests or questions?")} 
                     {...field} 
                     className="rounded-sm resize-none"
                   />
@@ -224,7 +269,10 @@ export default function BookingForm() {
             className="w-full py-3 bg-black text-white font-medium rounded-sm hover:bg-opacity-90 transition duration-300"
             disabled={isSubmitting}
           >
-            {isSubmitting ? "SUBMITTING..." : "RESERVE NOW"}
+            {isSubmitting 
+              ? t("SPRACOVANIE...", "SUBMITTING...") 
+              : t("REZERVOVAŤ TERAZ", "RESERVE NOW")
+            }
           </Button>
         </form>
       </Form>
