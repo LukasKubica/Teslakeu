@@ -4,6 +4,7 @@ import { useRef } from "react";
 import { Zap, Gauge, Clock, ShieldCheck, Car } from "lucide-react";
 import { useLanguage } from "@/context/LanguageContext";
 import TeslaModel3DViewer from "./TeslaModel3DViewer";
+import BookingFormDialog from "./BookingFormDialog";
 
 export default function ModelsSection() {
   const { t, language } = useLanguage();
@@ -79,12 +80,13 @@ export default function ModelsSection() {
               </div>
             </div>
             
-            <a
-              href="#book-now"
-              className="inline-block px-8 py-3 bg-black text-white font-medium rounded-sm hover:bg-opacity-90 transition duration-300"
-            >
-              {t("REZERVOVAŤ TERAZ", "RESERVE NOW")}
-            </a>
+            <BookingFormDialog>
+              <button
+                className="inline-block px-8 py-3 bg-black text-white font-medium rounded-sm hover:bg-opacity-90 transition duration-300"
+              >
+                {t("REZERVOVAŤ TERAZ", "RESERVE NOW")}
+              </button>
+            </BookingFormDialog>
           </motion.div>
           
           <motion.div
