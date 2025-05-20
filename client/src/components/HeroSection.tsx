@@ -2,7 +2,7 @@ import { motion, useAnimation, MotionValue, useTransform, useScroll } from "fram
 import { ChevronDown, MousePointer, Youtube, Instagram } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 import { useLanguage } from "@/context/LanguageContext";
-import BookingFormDialog from "./BookingFormDialog";
+import WorkingBookingDialog from "./WorkingBookingDialog";
 
 export default function HeroSection() {
   const { t, language } = useLanguage();
