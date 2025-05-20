@@ -5,7 +5,7 @@ import teslakLogo from "../assets/teslak-logo-no-bg.png";
 import ContactFormDialog from "./ContactFormDialog";
 
 export default function Navbar() {
-  const { t } = useLanguage();
+  const { t, language } = useLanguage();
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [scrolled, setScrolled] = useState(false);
 
@@ -58,7 +58,7 @@ export default function Navbar() {
             mobileMenuOpen ? "block" : "hidden"
           } md:flex md:items-center pt-4 md:pt-0`}
         >
-          <ul className="md:flex space-y-4 md:space-y-0 md:space-x-8 mt-4 md:mt-0">
+          <ul className="md:flex space-y-4 md:space-y-0 md:space-x-8 mt-4 md:mt-0 text-center">
             <li>
               <a
                 href="#models"
@@ -105,17 +105,19 @@ export default function Navbar() {
               </ContactFormDialog>
             </li>
           </ul>
-          <a
-            href="#book-now"
-            className={`inline-block mt-4 md:mt-0 md:ml-8 px-6 py-2 ${
-              scrolled 
-                ? "bg-black text-white" 
-                : "bg-white text-black"
-            } text-sm font-medium rounded-sm hover:bg-opacity-90 transition duration-300`}
-            onClick={() => setMobileMenuOpen(false)}
-          >
-            {t("REZERVOVAŤ", "BOOK NOW")}
-          </a>
+          <div className="flex justify-center md:justify-start">
+            <a
+              href="#book-now"
+              className={`inline-block mt-4 md:mt-0 md:ml-8 px-6 py-2 ${
+                scrolled 
+                  ? "bg-black text-white" 
+                  : "bg-white text-black"
+              } text-sm font-medium rounded-sm hover:bg-opacity-90 transition duration-300`}
+              onClick={() => setMobileMenuOpen(false)}
+            >
+              {t("REZERVOVAŤ", "BOOK NOW")}
+            </a>
+          </div>
         </div>
       </nav>
     </header>
