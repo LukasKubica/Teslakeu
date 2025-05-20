@@ -89,8 +89,8 @@ export default function PricingSection() {
           transition={{ duration: 0.5, delay: 0.1 }}
         >
           {t(
-            "Vyberte si balík prenájmu, ktorý vyhovuje vašim potrebám. Zažite čiernu Teslu Model 3 Performance s našimi cenami all-inclusive – žiadne skryté poplatky alebo prekvapenia.",
-            "Choose the rental package that fits your needs. Experience the black Tesla Model 3 Performance with our all-inclusive pricing – no hidden fees or surprises."
+            "Vyberte si balík prenájmu, ktorý vyhovuje vašim potrebám. Zažite čiernu Teslu Model 3 Performance s našimi cenami all-inclusive – žiadne skryté poplatky alebo prekvapenia. Všetky ceny sú uvedené vrátane DPH.",
+            "Choose the rental package that fits your needs. Experience the black Tesla Model 3 Performance with our all-inclusive pricing – no hidden fees or surprises. All prices include VAT."
           )}
         </motion.p>
 

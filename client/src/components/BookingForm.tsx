@@ -1,5 +1,5 @@
 import { zodResolver } from "@hookform/resolvers/zod";
-import { useForm } from "react-hook-form";
+import { useForm, useWatch } from "react-hook-form";
 import { z } from "zod";
 import { Button } from "@/components/ui/button";
 import {
@@ -20,13 +20,18 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import { useToast } from "@/hooks/use-toast";
-import { useState, useEffect } from "react";
+import { useState, useEffect, useMemo } from "react";
 import { useLanguage } from "@/context/LanguageContext";
 import { Calendar } from "@/components/ui/calendar";
-import { format } from "date-fns";
+import { format, differenceInDays } from "date-fns";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
-import { CalendarIcon, Clock } from "lucide-react";
+import { CalendarIcon, Clock, InfoIcon } from "lucide-react";
 import { cn } from "@/lib/utils";
+
+// Price constants
+const PRICE_1_DAY = 200;  // €200/day for 1 day
+const PRICE_2_3_DAYS = 150;  // €150/day for 2-3 days
+const PRICE_3_7_DAYS = 120;  // €120/day for 3-7 days
 
 // Form validation schema for both languages
 const createFormSchema = (language: 'sk' | 'en') => {
@@ -40,7 +45,6 @@ const createFormSchema = (language: 'sk' | 'en') => {
       returnDateRequired: "Vyberte dátum vrátenia.",
       pickupTimeRequired: "Vyberte čas vyzdvihnutia.",
       returnTimeRequired: "Vyberte čas vrátenia.",
-      packageRequired: "Vyberte balík prenájmu.",
       datesInvalid: "Dátum vrátenia musí byť po dátume vyzdvihnutia."
     },
     en: {
@@ -52,7 +56,6 @@ const createFormSchema = (language: 'sk' | 'en') => {
       returnDateRequired: "Please select a return date.",
       pickupTimeRequired: "Please select a pickup time.",
       returnTimeRequired: "Please select a return time.",
-      packageRequired: "Please select a rental package.",
       datesInvalid: "Return date must be after pickup date."
     }
   };
@@ -76,7 +79,6 @@ const createFormSchema = (language: 'sk' | 'en') => {
     returnTime: z.string({
       required_error: msg.returnTimeRequired,
     }),
-    rentalPackage: z.string().min(1, { message: msg.packageRequired }),
     notes: z.string().optional(),
   }).refine((data) => data.returnDate > data.pickupDate, {
     message: msg.datesInvalid,
@@ -90,6 +92,9 @@ export default function BookingForm() {
   const { t, language } = useLanguage();
   const { toast } = useToast();
   const [isSubmitting, setIsSubmitting] = useState(false);
+  const [totalPrice, setTotalPrice] = useState<number | null>(null);
+  const [rentalPackage, setRentalPackage] = useState<string>("");
+  const [daysCount, setDaysCount] = useState<number>(0);
   
   // Sample unavailable dates
   const [unavailableDates, setUnavailableDates] = useState<Date[]>([]);
@@ -138,13 +143,45 @@ export default function BookingForm() {
       pickupTime: "",
       returnDate: undefined,
       returnTime: "",
-      rentalPackage: "",
       notes: "",
     },
   });
 
-  // Watch pickup date to validate return date
+  // Watch the date fields to calculate number of days and price
   const pickupDate = form.watch("pickupDate");
+  const returnDate = form.watch("returnDate");
+
+  // Calculate days and determine package
+  useEffect(() => {
+    if (pickupDate && returnDate) {
+      const days = differenceInDays(returnDate, pickupDate) + 1;
+      setDaysCount(days);
+      
+      let packageId = "";
+      let pricePerDay = 0;
+      
+      if (days === 1) {
+        packageId = "day_1";
+        pricePerDay = PRICE_1_DAY;
+      } else if (days >= 2 && days <= 3) {
+        packageId = "days_2_3";
+        pricePerDay = PRICE_2_3_DAYS;
+      } else if (days >= 4 && days <= 7) {
+        packageId = "days_3_7";
+        pricePerDay = PRICE_3_7_DAYS;
+      } else {
+        // Handle longer rental periods
+        packageId = "days_3_7";
+        pricePerDay = PRICE_3_7_DAYS;
+      }
+      
+      setRentalPackage(packageId);
+      setTotalPrice(days * pricePerDay);
+    } else {
+      setDaysCount(0);
+      setTotalPrice(null);
+    }
+  }, [pickupDate, returnDate]);
 
   // Generate time options for pickup and handover
   const timeOptions: string[] = [];
@@ -159,6 +196,14 @@ export default function BookingForm() {
   function onSubmit(data: FormValues) {
     setIsSubmitting(true);
     
+    // Add the package information to the data
+    const formData = {
+      ...data,
+      rentalPackage,
+      totalPrice,
+      daysCount,
+    };
+    
     // Simulate form submission
     setTimeout(() => {
       setIsSubmitting(false);
@@ -170,6 +215,9 @@ export default function BookingForm() {
         ),
       });
       form.reset();
+      setTotalPrice(null);
+      setRentalPackage("");
+      setDaysCount(0);
     }, 1000);
   }
 
@@ -184,6 +232,20 @@ export default function BookingForm() {
              date.getMonth() === unavailableDate.getMonth() && 
              date.getFullYear() === unavailableDate.getFullYear();
     });
+  };
+
+  // Get the package display text
+  const getPackageText = (packageId: string) => {
+    switch (packageId) {
+      case "day_1":
+        return t("1 Deň", "1 Day");
+      case "days_2_3":
+        return t("2-3 Dni", "2-3 Days");
+      case "days_3_7":
+        return t("3-7 Dní", "3-7 Days");
+      default:
+        return "";
+    }
   };
 
   return (
@@ -422,34 +484,42 @@ export default function BookingForm() {
             />
           </div>
           
-          <FormField
-            control={form.control}
-            name="rentalPackage"
-            render={({ field }) => (
-              <FormItem>
-                <FormLabel>{t("Balík prenájmu", "Rental Package")}</FormLabel>
-                <Select onValueChange={field.onChange} defaultValue={field.value}>
-                  <FormControl>
-                    <SelectTrigger className="rounded-sm">
-                      <SelectValue placeholder={t("Vyberte balík", "Select a package")} />
-                    </SelectTrigger>
-                  </FormControl>
-                  <SelectContent>
-                    <SelectItem value="day_1">
-                      {t("1 Deň", "1 Day")} (€200/{t("deň", "day")})
-                    </SelectItem>
-                    <SelectItem value="days_2_3">
-                      {t("2-3 Dni", "2-3 Days")} (€150/{t("deň", "day")})
-                    </SelectItem>
-                    <SelectItem value="days_3_7">
-                      {t("3-7 Dní", "3-7 Days")} (€120/{t("deň", "day")})
-                    </SelectItem>
-                  </SelectContent>
-                </Select>
-                <FormMessage />
-              </FormItem>
-            )}
-          />
+          {/* Display the automatically selected package and price calculation */}
+          {totalPrice !== null && daysCount > 0 && (
+            <div className="p-4 bg-gray-50 rounded-sm border border-gray-200">
+              <h4 className="font-medium mb-3">
+                {t("Cenový sumár", "Price Summary")}
+              </h4>
+              
+              <div className="space-y-2 text-sm">
+                <div className="flex justify-between">
+                  <span>{t("Vybraný balík", "Selected Package")}:</span>
+                  <span className="font-medium">{getPackageText(rentalPackage)}</span>
+                </div>
+                
+                <div className="flex justify-between">
+                  <span>{t("Počet dní", "Number of Days")}:</span>
+                  <span className="font-medium">{daysCount}</span>
+                </div>
+                
+                <div className="flex justify-between items-center">
+                  <span>{t("Cena za deň", "Price per Day")}:</span>
+                  <span className="font-medium">
+                    €{rentalPackage === "day_1" 
+                      ? PRICE_1_DAY 
+                      : rentalPackage === "days_2_3" 
+                        ? PRICE_2_3_DAYS 
+                        : PRICE_3_7_DAYS}
+                  </span>
+                </div>
+                
+                <div className="border-t border-gray-200 pt-2 mt-2 flex justify-between items-center font-bold">
+                  <span>{t("Celková cena (s DPH)", "Total Price (VAT included)")}:</span>
+                  <span className="text-lg">€{totalPrice}</span>
+                </div>
+              </div>
+            </div>
+          )}
           
           <FormField
             control={form.control}
@@ -469,25 +539,31 @@ export default function BookingForm() {
             )}
           />
           
-          <div className="mt-2 p-3 bg-gray-50 rounded-sm text-xs text-gray-600">
-            <p className="mb-1">
-              {t(
-                "Niektoré dátumy sú už nedostupné (označené šedou farbou)", 
-                "Some dates are already unavailable (marked in gray)"
-              )}
-            </p>
-            <p>
-              {t(
-                "Uistite sa, že termín vrátenia je po termíne vyzdvihnutia",
-                "Make sure your return date is after your pickup date"
-              )}
-            </p>
+          <div className="mt-2 p-3 bg-gray-50 rounded-sm text-xs text-gray-600 space-y-2">
+            <div className="flex items-start">
+              <InfoIcon className="h-3.5 w-3.5 mr-2 mt-0.5" />
+              <p>
+                {t(
+                  "Niektoré dátumy sú už nedostupné (označené šedou farbou)", 
+                  "Some dates are already unavailable (marked in gray)"
+                )}
+              </p>
+            </div>
+            <div className="flex items-start">
+              <InfoIcon className="h-3.5 w-3.5 mr-2 mt-0.5" />
+              <p>
+                {t(
+                  "Všetky ceny sú uvedené vrátane DPH",
+                  "All prices include VAT"
+                )}
+              </p>
+            </div>
           </div>
           
           <Button 
             type="submit" 
             className="w-full py-3 bg-black text-white font-medium rounded-sm hover:bg-opacity-90 transition duration-300"
-            disabled={isSubmitting}
+            disabled={isSubmitting || !totalPrice}
           >
             {isSubmitting 
               ? t("SPRACOVANIE...", "SUBMITTING...") 
