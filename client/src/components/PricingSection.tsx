@@ -12,13 +12,13 @@ export default function PricingSection() {
   // Define pricing options specifically for Model 3 Performance
   const model3PricingOptions = [
     {
-      id: "day_trip",
-      title: { sk: "Jednodňový Zážitok", en: "Day Experience" },
+      id: "day_1",
+      title: { sk: "1 Deň", en: "1 Day" },
       subtitle: { 
         sk: "Ideálne pre rýchlu testovaciu jazdu", 
         en: "Perfect for a quick test drive" 
       },
-      price: "€180",
+      price: "€200",
       period: { sk: "/deň", en: "/day" },
       features: [
         { sk: "24-hodinový prenájom", en: "24-hour rental" },
@@ -30,16 +30,16 @@ export default function PricingSection() {
       popular: false
     },
     {
-      id: "weekend",
-      title: { sk: "Víkendový Výkon", en: "Weekend Performance" },
+      id: "days_2_3",
+      title: { sk: "2-3 Dni", en: "2-3 Days" },
       subtitle: { 
         sk: "Dokonalý víkendový únik", 
         en: "The ultimate weekend getaway" 
       },
-      price: "€450",
-      period: { sk: "/víkend", en: "/weekend" },
+      price: "€150",
+      period: { sk: "/deň", en: "/day" },
       features: [
-        { sk: "3-dňový prenájom (Pia-Ne)", en: "3-day rental (Fri-Sun)" },
+        { sk: "2-3 dni prenájmu", en: "2-3 days rental" },
         { sk: "800 km v cene", en: "800 km included" },
         { sk: "Kompletné poistenie", en: "Comprehensive insurance" },
         { sk: "Bezplatné nabíjanie", en: "Free supercharging" },
@@ -49,17 +49,36 @@ export default function PricingSection() {
       popular: true
     },
     {
-      id: "weekly",
-      title: { sk: "Týždeň Výkonu", en: "Week of Power" },
+      id: "days_3_7",
+      title: { sk: "3-7 Dní", en: "3-7 Days" },
       subtitle: { 
-        sk: "Predĺžená jazda s vysokým výkonom", 
-        en: "Extended high-performance drive" 
+        sk: "Predĺžený zážitok s Teslou", 
+        en: "Extended Tesla experience" 
       },
-      price: "€980",
-      period: { sk: "/týždeň", en: "/week" },
+      price: "€120",
+      period: { sk: "/deň", en: "/day" },
       features: [
-        { sk: "7-dňový prenájom", en: "7-day rental" },
-        { sk: "2000 km v cene", en: "2000 km included" },
+        { sk: "3-7 dní prenájmu", en: "3-7 days rental" },
+        { sk: "1500 km v cene", en: "1500 km included" },
+        { sk: "Kompletné poistenie", en: "Comprehensive insurance" },
+        { sk: "Bezplatné nabíjanie", en: "Free supercharging" },
+        { sk: "24/7 cestná asistencia", en: "24/7 roadside assistance" },
+        { sk: "Bezplatné doručenie a vyzdvihnutie", en: "Free delivery & pickup" }
+      ],
+      popular: false
+    },
+    {
+      id: "days_7_30",
+      title: { sk: "7-30 Dní", en: "7-30 Days" },
+      subtitle: { 
+        sk: "Dlhodobý prenájom za najlepšiu cenu", 
+        en: "Long-term rental at best price" 
+      },
+      price: "€100",
+      period: { sk: "/deň", en: "/day" },
+      features: [
+        { sk: "7-30 dní prenájmu", en: "7-30 days rental" },
+        { sk: "3000 km v cene", en: "3000 km included" },
         { sk: "Kompletné poistenie", en: "Comprehensive insurance" },
         { sk: "Bezplatné nabíjanie", en: "Free supercharging" },
         { sk: "24/7 cestná asistencia", en: "24/7 roadside assistance" },

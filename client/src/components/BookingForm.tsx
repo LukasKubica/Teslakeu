@@ -20,8 +20,13 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import { useToast } from "@/hooks/use-toast";
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { useLanguage } from "@/context/LanguageContext";
+import { Calendar } from "@/components/ui/calendar";
+import { format } from "date-fns";
+import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
+import { CalendarIcon } from "lucide-react";
+import { cn } from "@/lib/utils";
 
 // Form validation schema for both languages
 const createFormSchema = (language: 'sk' | 'en') => {
@@ -33,7 +38,8 @@ const createFormSchema = (language: 'sk' | 'en') => {
       phoneInvalid: "Zadajte platné telefónne číslo.",
       pickupDateRequired: "Vyberte dátum vyzdvihnutia.",
       returnDateRequired: "Vyberte dátum vrátenia.",
-      packageRequired: "Vyberte balík prenájmu."
+      packageRequired: "Vyberte balík prenájmu.",
+      datesInvalid: "Dátum vrátenia musí byť po dátume vyzdvihnutia."
     },
     en: {
       firstNameMin: "First name must be at least 2 characters.",
@@ -42,7 +48,8 @@ const createFormSchema = (language: 'sk' | 'en') => {
       phoneInvalid: "Please enter a valid phone number.",
       pickupDateRequired: "Please select a pickup date.",
       returnDateRequired: "Please select a return date.",
-      packageRequired: "Please select a rental package."
+      packageRequired: "Please select a rental package.",
+      datesInvalid: "Return date must be after pickup date."
     }
   };
 
@@ -53,10 +60,17 @@ const createFormSchema = (language: 'sk' | 'en') => {
     lastName: z.string().min(2, { message: msg.lastNameMin }),
     email: z.string().email({ message: msg.emailInvalid }),
     phone: z.string().min(6, { message: msg.phoneInvalid }),
-    pickupDate: z.string().min(1, { message: msg.pickupDateRequired }),
-    returnDate: z.string().min(1, { message: msg.returnDateRequired }),
+    pickupDate: z.date({
+      required_error: msg.pickupDateRequired,
+    }),
+    returnDate: z.date({
+      required_error: msg.returnDateRequired,
+    }),
     rentalPackage: z.string().min(1, { message: msg.packageRequired }),
     notes: z.string().optional(),
+  }).refine((data) => data.returnDate > data.pickupDate, {
+    message: msg.datesInvalid,
+    path: ["returnDate"],
   });
 };
 
@@ -66,6 +80,38 @@ export default function BookingForm() {
   const { t, language } = useLanguage();
   const { toast } = useToast();
   const [isSubmitting, setIsSubmitting] = useState(false);
+  
+  // Sample unavailable dates
+  const [unavailableDates, setUnavailableDates] = useState<Date[]>([]);
+  
+  useEffect(() => {
+    // Generate some sample unavailable dates
+    const generateUnavailableDates = () => {
+      const today = new Date();
+      const nextMonth = new Date();
+      nextMonth.setMonth(today.getMonth() + 1);
+      
+      const dates: Date[] = [];
+      
+      // Random dates in the current month
+      for (let i = 0; i < 5; i++) {
+        const randomDay = Math.floor(Math.random() * 28) + 1;
+        const date = new Date(today.getFullYear(), today.getMonth(), randomDay);
+        dates.push(date);
+      }
+      
+      // Some dates in the next month
+      for (let i = 0; i < 5; i++) {
+        const randomDay = Math.floor(Math.random() * 28) + 1;
+        const date = new Date(nextMonth.getFullYear(), nextMonth.getMonth(), randomDay);
+        dates.push(date);
+      }
+      
+      setUnavailableDates(dates);
+    };
+    
+    generateUnavailableDates();
+  }, []);
 
   // Create form schema based on current language
   const formSchema = createFormSchema(language);
@@ -78,12 +124,15 @@ export default function BookingForm() {
       lastName: "",
       email: "",
       phone: "",
-      pickupDate: "",
-      returnDate: "",
+      pickupDate: undefined,
+      returnDate: undefined,
       rentalPackage: "",
       notes: "",
     },
   });
+
+  // Watch pickup date to validate return date
+  const pickupDate = form.watch("pickupDate");
 
   // Form submission handler
   function onSubmit(data: FormValues) {
@@ -102,6 +151,19 @@ export default function BookingForm() {
       form.reset();
     }, 1000);
   }
+
+  // Custom date filter function to disable unavailable dates
+  const isDateUnavailable = (date: Date | undefined) => {
+    if (!date) return false;
+    
+    return unavailableDates.some(unavailableDate => {
+      if (!unavailableDate) return false;
+      
+      return date.getDate() === unavailableDate.getDate() && 
+             date.getMonth() === unavailableDate.getMonth() && 
+             date.getFullYear() === unavailableDate.getFullYear();
+    });
+  };
 
   return (
     <div className="bg-white text-black p-8 rounded-sm shadow-lg">
@@ -192,12 +254,46 @@ export default function BookingForm() {
               control={form.control}
               name="pickupDate"
               render={({ field }) => (
-                <FormItem>
+                <FormItem className="flex flex-col">
                   <FormLabel>{t("Dátum vyzdvihnutia", "Pickup Date")}</FormLabel>
-                  <FormControl>
-                    <Input type="date" {...field} className="rounded-sm" />
-                  </FormControl>
+                  <Popover>
+                    <PopoverTrigger asChild>
+                      <FormControl>
+                        <Button
+                          variant={"outline"}
+                          className={cn(
+                            "pl-3 text-left font-normal rounded-sm",
+                            !field.value && "text-muted-foreground"
+                          )}
+                        >
+                          {field.value ? (
+                            format(field.value, "PPP")
+                          ) : (
+                            <span>{t("Vyberte dátum", "Pick a date")}</span>
+                          )}
+                          <CalendarIcon className="ml-auto h-4 w-4 opacity-50" />
+                        </Button>
+                      </FormControl>
+                    </PopoverTrigger>
+                    <PopoverContent className="w-auto p-0" align="start">
+                      <Calendar
+                        mode="single"
+                        selected={field.value}
+                        onSelect={field.onChange}
+                        disabled={(date) => 
+                          date < new Date(new Date().setHours(0, 0, 0, 0)) || 
+                          isDateUnavailable(date)
+                        }
+                        initialFocus
+                      />
+                    </PopoverContent>
+                  </Popover>
                   <FormMessage />
+                  {field.value && isDateUnavailable(field.value) && (
+                    <p className="text-xs text-red-500">
+                      {t("Tento dátum je už obsadený", "This date is already booked")}
+                    </p>
+                  )}
                 </FormItem>
               )}
             />
@@ -206,11 +302,41 @@ export default function BookingForm() {
               control={form.control}
               name="returnDate"
               render={({ field }) => (
-                <FormItem>
+                <FormItem className="flex flex-col">
                   <FormLabel>{t("Dátum vrátenia", "Return Date")}</FormLabel>
-                  <FormControl>
-                    <Input type="date" {...field} className="rounded-sm" />
-                  </FormControl>
+                  <Popover>
+                    <PopoverTrigger asChild>
+                      <FormControl>
+                        <Button
+                          variant={"outline"}
+                          className={cn(
+                            "pl-3 text-left font-normal rounded-sm",
+                            !field.value && "text-muted-foreground"
+                          )}
+                        >
+                          {field.value ? (
+                            format(field.value, "PPP")
+                          ) : (
+                            <span>{t("Vyberte dátum", "Pick a date")}</span>
+                          )}
+                          <CalendarIcon className="ml-auto h-4 w-4 opacity-50" />
+                        </Button>
+                      </FormControl>
+                    </PopoverTrigger>
+                    <PopoverContent className="w-auto p-0" align="start">
+                      <Calendar
+                        mode="single"
+                        selected={field.value}
+                        onSelect={field.onChange}
+                        disabled={(date) => 
+                          (pickupDate && date < pickupDate) || 
+                          date < new Date(new Date().setHours(0, 0, 0, 0)) || 
+                          isDateUnavailable(date)
+                        }
+                        initialFocus
+                      />
+                    </PopoverContent>
+                  </Popover>
                   <FormMessage />
                 </FormItem>
               )}
@@ -230,14 +356,17 @@ export default function BookingForm() {
                     </SelectTrigger>
                   </FormControl>
                   <SelectContent>
-                    <SelectItem value="day_experience">
-                      {t("Jednodňový Zážitok", "Day Experience")} (€180/{t("deň", "day")})
+                    <SelectItem value="day_1">
+                      {t("1 Deň", "1 Day")} (€200/{t("deň", "day")})
                     </SelectItem>
-                    <SelectItem value="weekend_performance">
-                      {t("Víkendový Výkon", "Weekend Performance")} (€450/{t("víkend", "weekend")})
+                    <SelectItem value="days_2_3">
+                      {t("2-3 Dni", "2-3 Days")} (€150/{t("deň", "day")})
                     </SelectItem>
-                    <SelectItem value="week_of_power">
-                      {t("Týždeň Výkonu", "Week of Power")} (€980/{t("týždeň", "week")})
+                    <SelectItem value="days_3_7">
+                      {t("3-7 Dní", "3-7 Days")} (€120/{t("deň", "day")})
+                    </SelectItem>
+                    <SelectItem value="days_7_30">
+                      {t("7-30 Dní", "7-30 Days")} (€100/{t("deň", "day")})
                     </SelectItem>
                   </SelectContent>
                 </Select>
@@ -263,6 +392,21 @@ export default function BookingForm() {
               </FormItem>
             )}
           />
+          
+          <div className="mt-2 p-3 bg-gray-50 rounded-sm text-xs text-gray-600">
+            <p className="mb-1">
+              {t(
+                "Niektoré dátumy sú už nedostupné (označené šedou farbou)", 
+                "Some dates are already unavailable (marked in gray)"
+              )}
+            </p>
+            <p>
+              {t(
+                "Uistite sa, že termín vrátenia je po termíne vyzdvihnutia",
+                "Make sure your return date is after your pickup date"
+              )}
+            </p>
+          </div>
           
           <Button 
             type="submit" 
