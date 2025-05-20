@@ -57,7 +57,8 @@ export default function Navbar() {
                 }`}
                 onClick={() => setMobileMenuOpen(false)}
               >
-                MODEL 3
+                <span className="block md:inline">MODEL 3</span>
+                <span className="text-xs text-gray-400 md:hidden">Model 3</span>
               </a>
             </li>
             <li>
@@ -68,7 +69,8 @@ export default function Navbar() {
                 }`}
                 onClick={() => setMobileMenuOpen(false)}
               >
-                EXPERIENCE
+                <span className="block md:inline">ZÁŽITOK</span>
+                <span className="text-xs text-gray-400 md:hidden">Experience</span>
               </a>
             </li>
             <li>
@@ -79,7 +81,8 @@ export default function Navbar() {
                 }`}
                 onClick={() => setMobileMenuOpen(false)}
               >
-                PRICING
+                <span className="block md:inline">CENNÍK</span>
+                <span className="text-xs text-gray-400 md:hidden">Pricing</span>
               </a>
             </li>
             <li>
@@ -90,7 +93,8 @@ export default function Navbar() {
                 }`}
                 onClick={() => setMobileMenuOpen(false)}
               >
-                CONTACT
+                <span className="block md:inline">KONTAKT</span>
+                <span className="text-xs text-gray-400 md:hidden">Contact</span>
               </a>
             </li>
           </ul>
@@ -103,7 +107,8 @@ export default function Navbar() {
             } text-sm font-medium rounded-sm hover:bg-opacity-90 transition duration-300`}
             onClick={() => setMobileMenuOpen(false)}
           >
-            BOOK NOW
+            <span className="block md:inline">REZERVOVAŤ</span>
+            <span className="text-xs md:hidden block">Book Now</span>
           </a>
         </div>
       </nav>
