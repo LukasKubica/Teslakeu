@@ -14,19 +14,18 @@ export default function Footer() {
       <div className="container mx-auto px-6">
         <div className="grid grid-cols-1 md:grid-cols-4 gap-8 mb-8">
           <div>
-            <h4 className="text-xl font-bold mb-4">TeslaK.eu</h4>
+            <h4 className="text-xl font-medium mb-4">TeslaK<span className="text-sm">.eu</span></h4>
             <p className="text-gray-400 text-sm">
-              Premium Tesla rental service in Europe. Experience the future of
-              driving today.
+              Premium Tesla Model 3 Performance rental in Berlin. Experience electric performance at its finest.
             </p>
           </div>
 
           <div>
-            <h4 className="font-semibold mb-4">Explore</h4>
+            <h4 className="font-medium mb-4">Explore</h4>
             <ul className="space-y-2 text-sm text-gray-400">
               <li>
                 <a href="#models" className="hover:text-white transition duration-300">
-                  Our Fleet
+                  Model 3 Performance
                 </a>
               </li>
               <li>
@@ -41,14 +40,14 @@ export default function Footer() {
               </li>
               <li>
                 <a href="#book-now" className="hover:text-white transition duration-300">
-                  Book Now
+                  Reserve Now
                 </a>
               </li>
             </ul>
           </div>
 
           <div>
-            <h4 className="font-semibold mb-4">Information</h4>
+            <h4 className="font-medium mb-4">Information</h4>
             <ul className="space-y-2 text-sm text-gray-400">
               <li>
                 <a href="#" className="hover:text-white transition duration-300">
@@ -74,7 +73,7 @@ export default function Footer() {
           </div>
 
           <div>
-            <h4 className="font-semibold mb-4">Contact</h4>
+            <h4 className="font-medium mb-4">Contact</h4>
             <ul className="space-y-2 text-sm text-gray-400">
               <li className="flex items-start">
                 <MapPin className="h-4 w-4 mt-1 mr-2" />

@@ -42,8 +42,8 @@ const formSchema = z.object({
   returnDate: z.string().min(1, {
     message: "Please select a return date.",
   }),
-  model: z.string().min(1, {
-    message: "Please select a Tesla model.",
+  rentalPackage: z.string().min(1, {
+    message: "Please select a rental package.",
   }),
   notes: z.string().optional(),
 });
@@ -64,7 +64,7 @@ export default function BookingForm() {
       phone: "",
       pickupDate: "",
       returnDate: "",
-      model: "",
+      rentalPackage: "",
       notes: "",
     },
   });
@@ -78,15 +78,15 @@ export default function BookingForm() {
       setIsSubmitting(false);
       toast({
         title: "Reservation submitted",
-        description: "We'll contact you within 24 hours to confirm your booking.",
+        description: "We'll contact you within 24 hours to confirm your Model 3 Performance booking.",
       });
       form.reset();
     }, 1000);
   }
 
   return (
-    <div className="bg-white text-black p-8 rounded-lg shadow-lg">
-      <h3 className="text-2xl font-semibold mb-6 text-center">Book Your Tesla</h3>
+    <div className="bg-white text-black p-8 rounded-sm shadow-lg">
+      <h3 className="text-2xl font-bold mb-6 text-center">Reserve Your Model 3 Performance</h3>
       
       <Form {...form}>
         <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-4">
@@ -98,7 +98,7 @@ export default function BookingForm() {
                 <FormItem>
                   <FormLabel>First Name</FormLabel>
                   <FormControl>
-                    <Input placeholder="First name" {...field} />
+                    <Input placeholder="First name" {...field} className="rounded-sm" />
                   </FormControl>
                   <FormMessage />
                 </FormItem>
@@ -112,7 +112,7 @@ export default function BookingForm() {
                 <FormItem>
                   <FormLabel>Last Name</FormLabel>
                   <FormControl>
-                    <Input placeholder="Last name" {...field} />
+                    <Input placeholder="Last name" {...field} className="rounded-sm" />
                   </FormControl>
                   <FormMessage />
                 </FormItem>
@@ -127,7 +127,7 @@ export default function BookingForm() {
               <FormItem>
                 <FormLabel>Email</FormLabel>
                 <FormControl>
-                  <Input type="email" placeholder="Email address" {...field} />
+                  <Input type="email" placeholder="Email address" {...field} className="rounded-sm" />
                 </FormControl>
                 <FormMessage />
               </FormItem>
@@ -141,7 +141,7 @@ export default function BookingForm() {
               <FormItem>
                 <FormLabel>Phone</FormLabel>
                 <FormControl>
-                  <Input type="tel" placeholder="Phone number" {...field} />
+                  <Input type="tel" placeholder="Phone number" {...field} className="rounded-sm" />
                 </FormControl>
                 <FormMessage />
               </FormItem>
@@ -156,7 +156,7 @@ export default function BookingForm() {
                 <FormItem>
                   <FormLabel>Pickup Date</FormLabel>
                   <FormControl>
-                    <Input type="date" {...field} />
+                    <Input type="date" {...field} className="rounded-sm" />
                   </FormControl>
                   <FormMessage />
                 </FormItem>
@@ -170,7 +170,7 @@ export default function BookingForm() {
                 <FormItem>
                   <FormLabel>Return Date</FormLabel>
                   <FormControl>
-                    <Input type="date" {...field} />
+                    <Input type="date" {...field} className="rounded-sm" />
                   </FormControl>
                   <FormMessage />
                 </FormItem>
@@ -180,20 +180,20 @@ export default function BookingForm() {
           
           <FormField
             control={form.control}
-            name="model"
+            name="rentalPackage"
             render={({ field }) => (
               <FormItem>
-                <FormLabel>Tesla Model</FormLabel>
+                <FormLabel>Rental Package</FormLabel>
                 <Select onValueChange={field.onChange} defaultValue={field.value}>
                   <FormControl>
-                    <SelectTrigger>
-                      <SelectValue placeholder="Select a model" />
+                    <SelectTrigger className="rounded-sm">
+                      <SelectValue placeholder="Select a package" />
                     </SelectTrigger>
                   </FormControl>
                   <SelectContent>
-                    <SelectItem value="model_3_performance">Model 3 Performance</SelectItem>
-                    <SelectItem value="model_y">Model Y Long Range</SelectItem>
-                    <SelectItem value="model_s_plaid">Model S Plaid</SelectItem>
+                    <SelectItem value="day_experience">Day Experience (€180/day)</SelectItem>
+                    <SelectItem value="weekend_performance">Weekend Performance (€450/weekend)</SelectItem>
+                    <SelectItem value="week_of_power">Week of Power (€980/week)</SelectItem>
                   </SelectContent>
                 </Select>
                 <FormMessage />
@@ -208,7 +208,11 @@ export default function BookingForm() {
               <FormItem>
                 <FormLabel>Additional Requests</FormLabel>
                 <FormControl>
-                  <Textarea placeholder="Any special requests or questions?" {...field} />
+                  <Textarea 
+                    placeholder="Any special requests or questions?" 
+                    {...field} 
+                    className="rounded-sm resize-none"
+                  />
                 </FormControl>
                 <FormMessage />
               </FormItem>
@@ -217,10 +221,10 @@ export default function BookingForm() {
           
           <Button 
             type="submit" 
-            className="w-full py-3 bg-black text-white font-semibold rounded-md hover:bg-opacity-90 transition duration-300"
+            className="w-full py-3 bg-black text-white font-medium rounded-sm hover:bg-opacity-90 transition duration-300"
             disabled={isSubmitting}
           >
-            {isSubmitting ? "SUBMITTING..." : "SUBMIT RESERVATION"}
+            {isSubmitting ? "SUBMITTING..." : "RESERVE NOW"}
           </Button>
         </form>
       </Form>

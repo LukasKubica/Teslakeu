@@ -25,7 +25,7 @@ export default function Navbar() {
         <div className="flex justify-between items-center">
           <a
             href="#"
-            className={`text-2xl font-bold tracking-wider ${
+            className={`text-2xl font-medium tracking-tight ${
               scrolled ? "text-black" : "text-white"
             }`}
           >
@@ -57,7 +57,7 @@ export default function Navbar() {
                 }`}
                 onClick={() => setMobileMenuOpen(false)}
               >
-                MODELS
+                MODEL 3
               </a>
             </li>
             <li>
@@ -100,7 +100,7 @@ export default function Navbar() {
               scrolled 
                 ? "bg-black text-white" 
                 : "bg-white text-black"
-            } text-sm rounded hover:bg-opacity-90 transition duration-300`}
+            } text-sm font-medium rounded-sm hover:bg-opacity-90 transition duration-300`}
             onClick={() => setMobileMenuOpen(false)}
           >
             BOOK NOW

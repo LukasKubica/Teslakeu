@@ -1,23 +1,86 @@
 import { motion } from "framer-motion";
 import { useInView } from "framer-motion";
 import { useRef } from "react";
-import { Bolt, Car, BatteryCharging } from "lucide-react";
+import { Zap, Gauge, Timer, BatteryCharging, Shield } from "lucide-react";
 
 export default function ExperienceSection() {
   const sectionRef = useRef(null);
   const isInView = useInView(sectionRef, { once: true, amount: 0.2 });
 
   return (
-    <section id="experience" className="py-20 bg-gray-100" ref={sectionRef}>
+    <section id="experience" className="py-24 bg-black text-white" ref={sectionRef}>
       <div className="container mx-auto px-6">
         <motion.h2
-          className="text-3xl md:text-4xl font-bold text-center mb-16"
+          className="text-3xl md:text-4xl font-bold text-center mb-8"
           initial={{ opacity: 0, y: 20 }}
           animate={isInView ? { opacity: 1, y: 0 } : { opacity: 0, y: 20 }}
           transition={{ duration: 0.5 }}
         >
-          The TeslaK Experience
+          The Model 3 Performance Experience
         </motion.h2>
+
+        <motion.p
+          className="text-gray-400 text-center max-w-3xl mx-auto mb-16"
+          initial={{ opacity: 0, y: 20 }}
+          animate={isInView ? { opacity: 1, y: 0 } : { opacity: 0, y: 20 }}
+          transition={{ duration: 0.5, delay: 0.1 }}
+        >
+          The Tesla Model 3 Performance redefines what a sports sedan can be. With blistering acceleration, 
+          precision handling, and minimalist luxury, it delivers an exhilarating driving experience unlike any other.
+        </motion.p>
+
+        <div className="grid grid-cols-1 md:grid-cols-3 gap-10 mb-16">
+          <motion.div
+            className="bg-gray-900 p-8 rounded-sm"
+            initial={{ opacity: 0, y: 30 }}
+            animate={isInView ? { opacity: 1, y: 0 } : { opacity: 0, y: 30 }}
+            transition={{ duration: 0.5, delay: 0.1 }}
+          >
+            <div className="flex items-center mb-6">
+              <div className="bg-white p-3 rounded-sm mr-4">
+                <Zap className="h-6 w-6 text-black" />
+              </div>
+              <h3 className="text-xl font-medium">Blistering Speed</h3>
+            </div>
+            <p className="text-gray-400">
+              0-100 km/h in just 3.3 seconds. Experience the breathtaking acceleration of dual-motor AWD and 450+ horsepower.
+            </p>
+          </motion.div>
+
+          <motion.div
+            className="bg-gray-900 p-8 rounded-sm"
+            initial={{ opacity: 0, y: 30 }}
+            animate={isInView ? { opacity: 1, y: 0 } : { opacity: 0, y: 30 }}
+            transition={{ duration: 0.5, delay: 0.2 }}
+          >
+            <div className="flex items-center mb-6">
+              <div className="bg-white p-3 rounded-sm mr-4">
+                <Gauge className="h-6 w-6 text-black" />
+              </div>
+              <h3 className="text-xl font-medium">Track Mode</h3>
+            </div>
+            <p className="text-gray-400">
+              Specially developed software that maximizes performance on the track with adjustable stability control and power distribution.
+            </p>
+          </motion.div>
+
+          <motion.div
+            className="bg-gray-900 p-8 rounded-sm"
+            initial={{ opacity: 0, y: 30 }}
+            animate={isInView ? { opacity: 1, y: 0 } : { opacity: 0, y: 30 }}
+            transition={{ duration: 0.5, delay: 0.3 }}
+          >
+            <div className="flex items-center mb-6">
+              <div className="bg-white p-3 rounded-sm mr-4">
+                <BatteryCharging className="h-6 w-6 text-black" />
+              </div>
+              <h3 className="text-xl font-medium">Unlimited Supercharging</h3>
+            </div>
+            <p className="text-gray-400">
+              Never worry about range. We include unlimited access to Tesla's Supercharger network throughout your rental.
+            </p>
+          </motion.div>
+        </div>
 
         <div className="grid grid-cols-1 md:grid-cols-2 gap-16 items-center">
           <motion.div
@@ -25,50 +88,35 @@ export default function ExperienceSection() {
             animate={isInView ? { opacity: 1, x: 0 } : { opacity: 0, x: -30 }}
             transition={{ duration: 0.6, delay: 0.1 }}
           >
-            <h3 className="text-2xl font-semibold mb-4">
-              Experience the Future of Driving
+            <h3 className="text-2xl font-bold mb-6">
+              Premium All-Inclusive Experience
             </h3>
-            <p className="text-gray-500 mb-6">
-              At TeslaK, we believe everyone deserves to experience the thrill
-              of driving a Tesla. Our premium rental service gives you access to
-              the most innovative vehicles on the road today.
+            <p className="text-gray-400 mb-6">
+              Our Model 3 Performance rental comes with everything you need for an unforgettable experience. 
+              From comprehensive insurance to 24/7 support, we've thought of everything so you can focus on enjoying the drive.
             </p>
 
             <div className="space-y-6">
               <div className="flex items-start">
-                <div className="bg-white p-3 rounded-full shadow-md mr-4">
-                  <Bolt className="h-5 w-5 text-black" />
+                <div className="bg-white p-3 rounded-sm mr-4">
+                  <Timer className="h-5 w-5 text-black" />
                 </div>
                 <div>
-                  <h4 className="font-semibold mb-1">Instant Acceleration</h4>
-                  <p className="text-sm text-gray-500">
-                    Feel the thrill of Tesla's instant torque and responsiveness.
+                  <h4 className="font-medium mb-1">Flexible Rental Periods</h4>
+                  <p className="text-sm text-gray-400">
+                    From a single day to a full week, choose the rental period that fits your plans.
                   </p>
                 </div>
               </div>
 
               <div className="flex items-start">
-                <div className="bg-white p-3 rounded-full shadow-md mr-4">
-                  <Car className="h-5 w-5 text-black" />
+                <div className="bg-white p-3 rounded-sm mr-4">
+                  <Shield className="h-5 w-5 text-black" />
                 </div>
                 <div>
-                  <h4 className="font-semibold mb-1">Autopilot Experience</h4>
-                  <p className="text-sm text-gray-500">
-                    Test the future of driving with Tesla's advanced driver
-                    assistance.
-                  </p>
-                </div>
-              </div>
-
-              <div className="flex items-start">
-                <div className="bg-white p-3 rounded-full shadow-md mr-4">
-                  <BatteryCharging className="h-5 w-5 text-black" />
-                </div>
-                <div>
-                  <h4 className="font-semibold mb-1">Free Supercharging</h4>
-                  <p className="text-sm text-gray-500">
-                    Access to Tesla's Supercharger network included with every
-                    rental.
+                  <h4 className="font-medium mb-1">Full Insurance Coverage</h4>
+                  <p className="text-sm text-gray-400">
+                    Drive with peace of mind knowing you're fully covered by our comprehensive insurance policy.
                   </p>
                 </div>
               </div>
@@ -81,9 +129,9 @@ export default function ExperienceSection() {
             transition={{ duration: 0.6, delay: 0.3 }}
           >
             <img
-              src="https://images.unsplash.com/photo-1551829142-d9b8cf2c9232?ixlib=rb-4.0.3&auto=format&fit=crop&w=800&h=600&q=80"
-              alt="Tesla interior with minimalist dashboard"
-              className="w-full h-auto rounded-lg shadow-xl"
+              src="https://images.unsplash.com/photo-1620891549027-942faa8b4ed8?ixlib=rb-4.0.3&auto=format&fit=crop&w=800&h=600&q=80"
+              alt="Black Tesla Model 3 Performance interior with minimalist dashboard"
+              className="w-full h-auto rounded-sm shadow-2xl"
             />
           </motion.div>
         </div>

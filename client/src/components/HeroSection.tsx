@@ -8,7 +8,7 @@ export default function HeroSection() {
       className="h-screen relative flex items-center justify-center overflow-hidden"
       style={{
         backgroundImage:
-          "url('https://images.unsplash.com/photo-1560958089-b8a1929cea89?ixlib=rb-4.0.3&auto=format&fit=crop&w=2000&h=1200&q=80')",
+          "url('https://images.unsplash.com/photo-1619767886558-efdc259cde1a?ixlib=rb-4.0.3&auto=format&fit=crop&w=2000&h=1200&q=90')",
         backgroundSize: "cover",
         backgroundPosition: "center",
       }}
@@ -20,22 +20,22 @@ export default function HeroSection() {
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.8 }}
         >
-          <h1 className="text-4xl md:text-6xl font-bold text-white mb-4 tracking-wide">
+          <h1 className="text-4xl md:text-6xl font-bold text-white mb-4 tracking-tight">
             Experience Electric Performance
           </h1>
-          <p className="text-xl md:text-2xl text-white mb-8 max-w-2xl mx-auto font-light">
-            Premium Tesla rentals for those who demand excellence
+          <p className="text-xl md:text-2xl text-white mb-10 max-w-2xl mx-auto font-light">
+            Unleash the Tesla Model 3 Performance in Berlin
           </p>
           <div className="space-x-4">
             <a
               href="#book-now"
-              className="inline-block px-8 py-3 bg-white text-black font-semibold rounded hover:bg-opacity-90 transition duration-300"
+              className="inline-block px-8 py-3 bg-white text-black font-medium rounded-sm hover:bg-opacity-90 transition duration-300"
             >
               BOOK NOW
             </a>
             <a
-              href="#models"
-              className="inline-block px-8 py-3 bg-transparent border border-white text-white font-semibold rounded hover:bg-white hover:bg-opacity-10 transition duration-300"
+              href="#experience"
+              className="inline-block px-8 py-3 bg-transparent border border-white text-white font-medium rounded-sm hover:bg-white hover:bg-opacity-10 transition duration-300"
             >
               EXPLORE
             </a>
@@ -44,7 +44,7 @@ export default function HeroSection() {
       </div>
       <div className="absolute bottom-8 left-0 right-0 text-center">
         <motion.a
-          href="#models"
+          href="#experience"
           className="text-white inline-block"
           animate={{ y: [0, 10, 0] }}
           transition={{ repeat: Infinity, duration: 1.5 }}
