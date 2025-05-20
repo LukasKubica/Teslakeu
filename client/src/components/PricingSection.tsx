@@ -94,7 +94,7 @@ export default function PricingSection() {
           )}
         </motion.p>
 
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
+        <div className="grid grid-cols-1 md:grid-cols-3 gap-8 mb-10">
           {model3PricingOptions.map((option, index) => (
             <motion.div
               key={option.id}
@@ -135,20 +135,24 @@ export default function PricingSection() {
                     </li>
                   ))}
                 </ul>
-                <a
-                  href="#book-now"
-                  className={`block text-center py-3 ${
-                    option.popular
-                      ? "bg-black text-white"
-                      : "border border-black text-black hover:bg-black hover:text-white"
-                  } font-medium rounded-sm transition duration-300`}
-                >
-                  {t("VYBRAŤ BALÍK", "SELECT PACKAGE")}
-                </a>
               </div>
             </motion.div>
           ))}
         </div>
+        
+        <motion.div 
+          className="flex justify-center"
+          initial={{ opacity: 0, y: 30 }}
+          animate={isInView ? { opacity: 1, y: 0 } : { opacity: 0, y: 30 }}
+          transition={{ duration: 0.6, delay: 0.4 }}
+        >
+          <a
+            href="#book-now"
+            className="px-12 py-4 bg-black text-white font-medium rounded-sm hover:bg-opacity-80 transition duration-300 text-center"
+          >
+            {t("REZERVOVAŤ TERAZ", "BOOK NOW")}
+          </a>
+        </motion.div>
       </div>
     </section>
   );
