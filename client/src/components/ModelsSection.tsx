@@ -76,23 +76,13 @@ export default function ModelsSection() {
               <h4 className="text-xl font-bold mb-4">
                 {t("Parametre", "Specifications")}
               </h4>
-              <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 items-center">
-                <div className="grid grid-cols-2 gap-6">
-                  {modelData.specs.map((spec, index) => (
-                    <div key={index} className="border-l-4 border-black pl-4">
-                      <p className="text-sm font-medium">{spec.label[language]}</p>
-                      <p className="font-medium">{spec.value}</p>
-                    </div>
-                  ))}
-                </div>
-                <div className="rounded-md overflow-hidden shadow-lg bg-gray-50 mt-4 lg:mt-0">
-                  <div className="h-64 lg:h-80 relative">
-                    <TeslaModel3DViewer className="h-full" />
-                    <div className="absolute bottom-2 right-2 bg-black bg-opacity-50 text-white text-xs px-2 py-1 rounded">
-                      {t("Interaktívny 3D model - otáčajte a približujte", "Interactive 3D model - rotate and zoom")}
-                    </div>
+              <div className="grid grid-cols-2 gap-6">
+                {modelData.specs.map((spec, index) => (
+                  <div key={index} className="border-l-4 border-black pl-4">
+                    <p className="text-sm font-medium">{spec.label[language]}</p>
+                    <p className="font-medium">{spec.value}</p>
                   </div>
-                </div>
+                ))}
               </div>
             </div>
             
