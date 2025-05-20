@@ -26,10 +26,14 @@ export const LanguageProvider: React.FC<LanguageProviderProps> = ({ children }) 
   const [language, setLanguage] = useState<Language>('sk');
 
   useEffect(() => {
-    // Check if there's a stored language preference
+    // Check if there's a stored language preference, default to Slovak
     const storedLanguage = localStorage.getItem('language') as Language;
     if (storedLanguage && (storedLanguage === 'sk' || storedLanguage === 'en')) {
       setLanguage(storedLanguage);
+    } else {
+      // Set Slovak as default language
+      setLanguage('sk');
+      localStorage.setItem('language', 'sk');
     }
   }, []);
 
