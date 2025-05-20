@@ -32,12 +32,13 @@ export default function Navbar() {
               scrolled ? "text-black" : "text-white"
             }`}
           >
-            <img 
-              src={teslakLogo} 
-              alt="TESLAK" 
-              className="h-8 w-auto"
-              style={{ filter: scrolled ? 'none' : 'brightness(0) invert(1)' }}
-            />
+            <div className="h-8 text-3xl font-bold tracking-tighter flex items-baseline">
+              {scrolled ? (
+                <span className="text-black">TESLAK</span>
+              ) : (
+                <span className="text-white">TESLAK</span>
+              )}
+            </div>
           </a>
           <button
             onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
