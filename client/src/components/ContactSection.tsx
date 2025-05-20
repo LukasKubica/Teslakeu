@@ -11,7 +11,7 @@ export default function ContactSection() {
   const isInView = useInView(sectionRef, { once: true, amount: 0.2 });
 
   return (
-    <section id="book-now" className="py-24 bg-black text-white" ref={sectionRef}>
+    <section id="contact" className="py-24 bg-black text-white" ref={sectionRef}>
       <div className="container mx-auto px-6">
         <div className="grid grid-cols-1 md:grid-cols-2 gap-12">
           <motion.div
