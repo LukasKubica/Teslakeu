@@ -1,9 +1,42 @@
-import { motion } from "framer-motion";
-import { ChevronDown } from "lucide-react";
+import { motion, useAnimation, MotionValue, useTransform, useScroll } from "framer-motion";
+import { ChevronDown, MousePointer } from "lucide-react";
+import { useEffect, useRef, useState } from "react";
+import { useLanguage } from "@/context/LanguageContext";
 
 export default function HeroSection() {
+  const { t, language } = useLanguage();
+  const controls = useAnimation();
+  const sectionRef = useRef<HTMLElement>(null);
+  const { scrollYProgress } = useScroll({
+    target: sectionRef,
+    offset: ["start start", "end start"]
+  });
+
+  // Parallax effect values
+  const y = useTransform(scrollYProgress, [0, 1], [0, 300]);
+  const opacity = useTransform(scrollYProgress, [0, 0.8], [1, 0]);
+  
+  // Interactive elements state
+  const [mousePosition, setMousePosition] = useState({ x: 0, y: 0 });
+  const [isHovering, setIsHovering] = useState(false);
+  
+  // Handle mouse move for parallax effect on title
+  const handleMouseMove = (e: React.MouseEvent) => {
+    if (sectionRef.current) {
+      const rect = sectionRef.current.getBoundingClientRect();
+      const x = e.clientX - rect.left - rect.width / 2;
+      const y = e.clientY - rect.top - rect.height / 2;
+      setMousePosition({ x: x / 50, y: y / 50 });
+    }
+  };
+
+  useEffect(() => {
+    controls.start({ opacity: 1, y: 0 });
+  }, [controls]);
+
   return (
     <section
+      ref={sectionRef}
       id="hero"
       className="h-screen relative flex items-center justify-center overflow-hidden"
       style={{
@@ -12,46 +45,109 @@ export default function HeroSection() {
         backgroundSize: "cover",
         backgroundPosition: "center",
       }}
+      onMouseMove={handleMouseMove}
+      onMouseEnter={() => setIsHovering(true)}
+      onMouseLeave={() => setIsHovering(false)}
     >
-      <div className="absolute inset-0 bg-black bg-opacity-40"></div>
+      <motion.div 
+        className="absolute inset-0 bg-black bg-opacity-40"
+        style={{ opacity }}
+      />
+      
       <div className="container mx-auto px-6 relative z-10 text-center">
         <motion.div
-          initial={{ opacity: 0, y: 20 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.8 }}
+          initial={{ opacity: 0, y: 40 }}
+          animate={controls}
+          transition={{ 
+            duration: 0.8,
+            type: "spring",
+            stiffness: 100,
+            damping: 20
+          }}
+          style={{ 
+            y,
+            x: mousePosition.x,
+            rotateX: mousePosition.y / 10,
+            rotateY: -mousePosition.x / 10,
+          }}
         >
-          <h1 className="text-4xl md:text-6xl font-bold mb-4 tracking-tight bg-gradient-to-r from-white via-gray-300 to-white text-transparent bg-clip-text">
-            Zažite Elektrickú Výkonnosť
-            <span className="block text-2xl md:text-3xl mt-2 from-gray-300 to-white bg-gradient-to-r bg-clip-text">
-              Experience Electric Performance
-            </span>
-          </h1>
-          <p className="text-xl md:text-2xl text-white mb-10 max-w-2xl mx-auto font-light">
-            <span className="block mb-1">Objavte Teslu Model 3 Performance v Berlíne</span>
-            <span className="block text-gray-300 text-lg md:text-xl">Unleash the Tesla Model 3 Performance in Berlin</span>
-          </p>
+          <motion.h1 
+            className="text-4xl md:text-6xl font-bold mb-4 tracking-tight bg-gradient-to-r from-white via-gray-300 to-white text-transparent bg-clip-text"
+            whileHover={{ scale: 1.05 }}
+            transition={{ type: "spring", stiffness: 300, damping: 10 }}
+          >
+            {t("Zažite Elektrickú Výkonnosť", "Experience Electric Performance")}
+            {language === 'sk' && (
+              <span className="block text-2xl md:text-3xl mt-2 from-gray-300 to-white bg-gradient-to-r bg-clip-text">
+                Experience Electric Performance
+              </span>
+            )}
+          </motion.h1>
+
+          <motion.p 
+            className="text-xl md:text-2xl text-white mb-10 max-w-2xl mx-auto font-light"
+            initial={{ opacity: 0, y: 20 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.5, delay: 0.3 }}
+          >
+            {t(
+              "Objavte Teslu Model 3 Performance v Berlíne", 
+              "Unleash the Tesla Model 3 Performance in Berlin"
+            )}
+            {language === 'sk' && (
+              <span className="block text-gray-300 text-lg md:text-xl mt-2">
+                Unleash the Tesla Model 3 Performance in Berlin
+              </span>
+            )}
+          </motion.p>
+
           <div className="space-x-4">
-            <a
+            <motion.a
               href="#book-now"
               className="inline-block px-8 py-3 bg-white text-black font-medium rounded-sm hover:bg-opacity-90 transition duration-300"
+              whileHover={{ scale: 1.05, backgroundColor: "#ffffff" }}
+              whileTap={{ scale: 0.95 }}
+              transition={{ type: "spring", stiffness: 400, damping: 10 }}
             >
-              REZERVOVAŤ
-            </a>
-            <a
+              {t("REZERVOVAŤ", "BOOK NOW")}
+            </motion.a>
+            <motion.a
               href="#experience"
               className="inline-block px-8 py-3 bg-transparent border border-white text-white font-medium rounded-sm hover:bg-white hover:bg-opacity-10 transition duration-300"
+              whileHover={{ scale: 1.05, borderColor: "#ffffff" }}
+              whileTap={{ scale: 0.95 }}
+              transition={{ type: "spring", stiffness: 400, damping: 10 }}
             >
-              PRESKÚMAŤ
-            </a>
+              {t("PRESKÚMAŤ", "EXPLORE")}
+            </motion.a>
           </div>
+          
+          <motion.div 
+            className="mt-10 text-gray-300 flex items-center justify-center opacity-70"
+            initial={{ opacity: 0 }}
+            animate={{ opacity: isHovering ? 0.7 : 0 }}
+            transition={{ duration: 0.3 }}
+          >
+            <MousePointer className="h-4 w-4 mr-2" />
+            <span className="text-sm">{t("Pohybujte myšou pre interaktívny efekt", "Move your cursor for interactive effect")}</span>
+          </motion.div>
         </motion.div>
       </div>
+
       <div className="absolute bottom-8 left-0 right-0 text-center">
         <motion.a
           href="#experience"
           className="text-white inline-block"
-          animate={{ y: [0, 10, 0] }}
-          transition={{ repeat: Infinity, duration: 1.5 }}
+          animate={{ 
+            y: [0, 10, 0],
+            opacity: [0.6, 1, 0.6]
+          }}
+          transition={{ 
+            repeat: Infinity, 
+            duration: 1.5,
+            ease: "easeInOut"
+          }}
+          whileHover={{ scale: 1.2 }}
         >
           <ChevronDown className="h-6 w-6" />
         </motion.a>
