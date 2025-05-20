@@ -1,5 +1,5 @@
 import { zodResolver } from "@hookform/resolvers/zod";
-import { useForm, useWatch } from "react-hook-form";
+import { useForm } from "react-hook-form";
 import { z } from "zod";
 import { Button } from "@/components/ui/button";
 import {
@@ -20,12 +20,12 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import { useToast } from "@/hooks/use-toast";
-import { useState, useEffect, useMemo } from "react";
+import { useState, useEffect, useCallback } from "react";
 import { useLanguage } from "@/context/LanguageContext";
 import { Calendar } from "@/components/ui/calendar";
-import { format, differenceInDays, addDays } from "date-fns";
+import { format, differenceInDays } from "date-fns";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
-import { CalendarIcon, Clock, InfoIcon, CreditCard } from "lucide-react";
+import { CalendarIcon, Clock, InfoIcon } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { 
   FaCcVisa, 
@@ -38,12 +38,6 @@ import { SiRevolut } from "react-icons/si";
 const PRICE_1_DAY = 200;  // €200/day for 1 day
 const PRICE_2_3_DAYS = 150;  // €150/day for 2-3 days
 const PRICE_3_7_DAYS = 120;  // €120/day for 3-7 days
-
-// Date range type for the combined calendar
-type DateRange = {
-  from: Date | undefined;
-  to: Date | undefined;
-};
 
 // Form validation schema for both languages
 const createFormSchema = (language: 'sk' | 'en') => {
@@ -107,16 +101,31 @@ export default function BookingForm() {
   const [totalPrice, setTotalPrice] = useState<number | null>(null);
   const [rentalPackage, setRentalPackage] = useState<string>("");
   const [daysCount, setDaysCount] = useState<number>(0);
-  const [dateRange, setDateRange] = useState<DateRange>({
-    from: undefined,
-    to: undefined,
-  });
   
-  // Sample unavailable dates
+  // Sample unavailable dates - in real app these would come from an API
   const [unavailableDates, setUnavailableDates] = useState<Date[]>([]);
   
+  // Create form schema based on current language
+  const formSchema = createFormSchema(language);
+
+  // Initialize form with default values
+  const form = useForm<FormValues>({
+    resolver: zodResolver(formSchema),
+    defaultValues: {
+      firstName: "",
+      lastName: "",
+      email: "",
+      phone: "",
+      pickupDate: undefined,
+      pickupTime: "",
+      returnDate: undefined,
+      returnTime: "",
+      notes: "",
+    },
+  });
+
+  // Generate some sample unavailable dates when the component mounts
   useEffect(() => {
-    // Generate some sample unavailable dates
     const generateUnavailableDates = () => {
       const today = new Date();
       const nextMonth = new Date();
@@ -144,49 +153,9 @@ export default function BookingForm() {
     generateUnavailableDates();
   }, []);
 
-  // Create form schema based on current language
-  const formSchema = createFormSchema(language);
-
-  // Initialize form with default values
-  const form = useForm<FormValues>({
-    resolver: zodResolver(formSchema),
-    defaultValues: {
-      firstName: "",
-      lastName: "",
-      email: "",
-      phone: "",
-      pickupDate: undefined,
-      pickupTime: "",
-      returnDate: undefined,
-      returnTime: "",
-      notes: "",
-    },
-  });
-
   // Watch the date fields to calculate number of days and price
   const pickupDate = form.watch("pickupDate");
   const returnDate = form.watch("returnDate");
-
-  // Update form values when date range changes
-  useEffect(() => {
-    if (dateRange.from) {
-      form.setValue("pickupDate", dateRange.from, { shouldValidate: true });
-    }
-    if (dateRange.to) {
-      form.setValue("returnDate", dateRange.to, { shouldValidate: true });
-    }
-  }, [dateRange, form]);
-
-  // Update date range when individual dates change in the form
-  useEffect(() => {
-    // Only update if the values are different to avoid infinite loop
-    if (pickupDate !== dateRange.from || returnDate !== dateRange.to) {
-      setDateRange({
-        from: pickupDate,
-        to: returnDate,
-      });
-    }
-  }, [pickupDate, returnDate]);
 
   // Calculate days and determine package
   useEffect(() => {
@@ -255,12 +224,11 @@ export default function BookingForm() {
       setTotalPrice(null);
       setRentalPackage("");
       setDaysCount(0);
-      setDateRange({ from: undefined, to: undefined });
     }, 1000);
   }
 
-  // Custom date filter function to disable unavailable dates
-  const isDateUnavailable = (date: Date | undefined) => {
+  // Custom date filter function to check if a date is unavailable
+  const isDateUnavailable = useCallback((date: Date | undefined) => {
     if (!date) return false;
     
     return unavailableDates.some(unavailableDate => {
@@ -270,7 +238,7 @@ export default function BookingForm() {
              date.getMonth() === unavailableDate.getMonth() && 
              date.getFullYear() === unavailableDate.getFullYear();
     });
-  };
+  }, [unavailableDates]);
 
   // Get the package display text
   const getPackageText = (packageId: string) => {
@@ -285,6 +253,34 @@ export default function BookingForm() {
         return "";
     }
   };
+
+  // Handle date range selection
+  const handleDateRangeSelect = useCallback((range: { from: Date | undefined; to: Date | undefined } | undefined) => {
+    if (!range) return;
+    
+    // Validate from date is not unavailable
+    const fromDate = range.from;
+    if (fromDate && isDateUnavailable(fromDate)) {
+      return; // Don't set unavailable dates
+    }
+    
+    // Validate to date is not unavailable 
+    const toDate = range.to;
+    if (toDate && isDateUnavailable(toDate)) {
+      // If the selected end date is unavailable, use only the start date
+      form.setValue("pickupDate", fromDate, { shouldValidate: true });
+      return;
+    }
+    
+    // Set form values directly instead of using a separate state
+    if (fromDate) {
+      form.setValue("pickupDate", fromDate, { shouldValidate: true });
+    }
+    
+    if (toDate) {
+      form.setValue("returnDate", toDate, { shouldValidate: true });
+    }
+  }, [form, isDateUnavailable]);
 
   return (
     <div className="bg-white text-black p-8 rounded-sm shadow-lg">
@@ -381,19 +377,19 @@ export default function BookingForm() {
                     variant={"outline"}
                     className={cn(
                       "w-full justify-start text-left font-normal rounded-sm",
-                      !dateRange.from && "text-muted-foreground"
+                      !pickupDate && "text-muted-foreground"
                     )}
                   >
                     <div className="flex items-center">
                       <CalendarIcon className="mr-2 h-4 w-4" />
                       <Clock className="mr-2 h-4 w-4" />
-                      {dateRange.from ? (
-                        dateRange.to ? (
+                      {pickupDate ? (
+                        returnDate ? (
                           <span className="flex-1">
-                            {format(dateRange.from, "PPP")} {form.watch("pickupTime") || ""} - {format(dateRange.to, "PPP")} {form.watch("returnTime") || ""}
+                            {format(pickupDate, "PPP")} {form.watch("pickupTime") || ""} - {format(returnDate, "PPP")} {form.watch("returnTime") || ""}
                           </span>
                         ) : (
-                          <span className="flex-1">{format(dateRange.from, "PPP")} {form.watch("pickupTime") || ""}</span>
+                          <span className="flex-1">{format(pickupDate, "PPP")} {form.watch("pickupTime") || ""}</span>
                         )
                       ) : (
                         <span className="flex-1">{t("Vyberte dátumy a časy", "Pick dates and times")}</span>
@@ -408,19 +404,12 @@ export default function BookingForm() {
                       <Calendar
                         initialFocus
                         mode="range"
-                        defaultMonth={dateRange.from}
+                        defaultMonth={pickupDate || new Date()}
                         selected={{
-                          from: dateRange.from,
-                          to: dateRange.to
+                          from: pickupDate,
+                          to: returnDate
                         }}
-                        onSelect={(range) => {
-                          if (range) {
-                            setDateRange({
-                              from: range.from,
-                              to: range.to
-                            });
-                          }
-                        }}
+                        onSelect={handleDateRangeSelect}
                         numberOfMonths={2}
                         disabled={(date) => 
                           date < new Date(new Date().setHours(0, 0, 0, 0)) || 
@@ -432,24 +421,30 @@ export default function BookingForm() {
                     <div className="grid grid-cols-2 gap-4 pt-4 border-t">
                       <div>
                         <h4 className="font-medium mb-2">{t("Čas vyzdvihnutia", "Pickup Time")}</h4>
-                        <Select
-                          value={form.watch("pickupTime")}
-                          onValueChange={(value) => form.setValue("pickupTime", value, { shouldValidate: true })}
-                        >
-                          <SelectTrigger className="rounded-sm">
-                            <SelectValue placeholder={t("Vyberte čas", "Select a time")} />
-                          </SelectTrigger>
-                          <SelectContent>
-                            {timeOptions.map((time) => (
-                              <SelectItem key={`pickup-${time}`} value={time}>
-                                <div className="flex items-center">
-                                  <Clock className="mr-2 h-4 w-4 opacity-70" />
-                                  <span>{time}</span>
-                                </div>
-                              </SelectItem>
-                            ))}
-                          </SelectContent>
-                        </Select>
+                        <FormField
+                          control={form.control}
+                          name="pickupTime"
+                          render={({ field }) => (
+                            <Select
+                              value={field.value}
+                              onValueChange={field.onChange}
+                            >
+                              <SelectTrigger className="rounded-sm">
+                                <SelectValue placeholder={t("Vyberte čas", "Select a time")} />
+                              </SelectTrigger>
+                              <SelectContent>
+                                {timeOptions.map((time) => (
+                                  <SelectItem key={`pickup-${time}`} value={time}>
+                                    <div className="flex items-center">
+                                      <Clock className="mr-2 h-4 w-4 opacity-70" />
+                                      <span>{time}</span>
+                                    </div>
+                                  </SelectItem>
+                                ))}
+                              </SelectContent>
+                            </Select>
+                          )}
+                        />
                         {form.formState.errors.pickupTime && (
                           <p className="text-xs text-red-500 mt-1">{form.formState.errors.pickupTime.message}</p>
                         )}
@@ -457,24 +452,30 @@ export default function BookingForm() {
 
                       <div>
                         <h4 className="font-medium mb-2">{t("Čas vrátenia", "Return Time")}</h4>
-                        <Select
-                          value={form.watch("returnTime")}
-                          onValueChange={(value) => form.setValue("returnTime", value, { shouldValidate: true })}
-                        >
-                          <SelectTrigger className="rounded-sm">
-                            <SelectValue placeholder={t("Vyberte čas", "Select a time")} />
-                          </SelectTrigger>
-                          <SelectContent>
-                            {timeOptions.map((time) => (
-                              <SelectItem key={`return-${time}`} value={time}>
-                                <div className="flex items-center">
-                                  <Clock className="mr-2 h-4 w-4 opacity-70" />
-                                  <span>{time}</span>
-                                </div>
-                              </SelectItem>
-                            ))}
-                          </SelectContent>
-                        </Select>
+                        <FormField
+                          control={form.control}
+                          name="returnTime"
+                          render={({ field }) => (
+                            <Select
+                              value={field.value}
+                              onValueChange={field.onChange}
+                            >
+                              <SelectTrigger className="rounded-sm">
+                                <SelectValue placeholder={t("Vyberte čas", "Select a time")} />
+                              </SelectTrigger>
+                              <SelectContent>
+                                {timeOptions.map((time) => (
+                                  <SelectItem key={`return-${time}`} value={time}>
+                                    <div className="flex items-center">
+                                      <Clock className="mr-2 h-4 w-4 opacity-70" />
+                                      <span>{time}</span>
+                                    </div>
+                                  </SelectItem>
+                                ))}
+                              </SelectContent>
+                            </Select>
+                          )}
+                        />
                         {form.formState.errors.returnTime && (
                           <p className="text-xs text-red-500 mt-1">{form.formState.errors.returnTime.message}</p>
                         )}
