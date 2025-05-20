@@ -2,6 +2,7 @@ import { useState, useEffect } from "react";
 import { Menu, X } from "lucide-react";
 import { useLanguage } from "@/context/LanguageContext";
 import teslakLogo from "../assets/teslak-logo-no-bg.png";
+import ContactFormDialog from "./ContactFormDialog";
 
 export default function Navbar() {
   const { t } = useLanguage();
@@ -92,15 +93,16 @@ export default function Navbar() {
               </a>
             </li>
             <li>
-              <a
-                href="#contact"
-                className={`text-sm hover:text-gray-500 transition duration-300 ${
-                  scrolled ? "text-black" : "text-white"
-                }`}
-                onClick={() => setMobileMenuOpen(false)}
-              >
-                {t("KONTAKT", "CONTACT")}
-              </a>
+              <ContactFormDialog>
+                <button
+                  className={`text-sm hover:text-gray-500 transition duration-300 ${
+                    scrolled ? "text-black" : "text-white"
+                  }`}
+                  onClick={() => setMobileMenuOpen(false)}
+                >
+                  {t("KONTAKT", "CONTACT")}
+                </button>
+              </ContactFormDialog>
             </li>
           </ul>
           <a

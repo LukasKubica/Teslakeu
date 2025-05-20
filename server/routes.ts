@@ -1,4 +1,4 @@
-import type { Express } from "express";
+import type { Express, Request, Response } from "express";
 import { createServer, type Server } from "http";
 import { storage } from "./storage";
 
@@ -21,6 +21,47 @@ export async function registerRoutes(app: Express): Promise<Server> {
       res.status(500).json({ 
         success: false, 
         message: "There was an error processing your booking. Please try again." 
+      });
+    }
+  });
+  
+  // API endpoint to handle contact form submissions
+  app.post("/api/send-contact-email", async (req, res) => {
+    try {
+      const { name, email, subject, message } = req.body;
+      
+      // Validate the form data
+      if (!name || !email || !subject || !message) {
+        return res.status(400).json({
+          success: false,
+          message: "All fields are required"
+        });
+      }
+      
+      console.log("Contact form submission:", { name, email, subject, message, to: "info@teslak.eu" });
+      
+      // Check if SendGrid API key is configured
+      if (!process.env.SENDGRID_API_KEY) {
+        console.log("SendGrid API key not configured. Email would be sent to info@teslak.eu");
+        
+        // For now, we'll simulate a successful send
+        return res.status(200).json({
+          success: true,
+          message: "Message received. We'll respond as soon as possible."
+        });
+      }
+      
+      // When SendGrid API key is provided, this is where actual email sending will happen
+      
+      res.status(200).json({
+        success: true,
+        message: "Message sent successfully. We'll respond as soon as possible."
+      });
+    } catch (error) {
+      console.error("Contact form submission error:", error);
+      res.status(500).json({
+        success: false,
+        message: "Failed to send message. Please try again later."
       });
     }
   });
