@@ -24,14 +24,7 @@ export default function ModelsSection() {
       { label: { sk: "Dojazd", en: "Range" }, value: "547 km (WLTP)" },
       { label: { sk: "Výkon", en: "Power" }, value: "450+ hp (Dual Motor AWD)" }
     ],
-    features: [
-      { icon: "zap", text: { sk: "Dvojmotorový pohon všetkých kolies", en: "Dual Motor All-Wheel Drive" } },
-      { icon: "performance", text: { sk: "Režim na pretekársku dráhu", en: "Track Mode" } },
-      { icon: "interior", text: { sk: "Prémiový interiér", en: "Premium Interior" } },
-      { icon: "wheels", text: { sk: "20\" Überturbine kolesá", en: "20\" Überturbine Wheels" } },
-      { icon: "brakes", text: { sk: "Výkonné brzdy", en: "Performance Brakes" } },
-      { icon: "spoiler", text: { sk: "Karbónový spojler", en: "Carbon Fiber Spoiler" } }
-    ]
+    features: []
   };
 
   return (
@@ -72,32 +65,7 @@ export default function ModelsSection() {
               {modelData.description[language]}
             </p>
             
-            <div className="mb-8">
-              <h4 className="text-xl font-bold mb-4">
-                {t("Parametre", "Specifications")}
-              </h4>
-              <div className="grid grid-cols-2 gap-6">
-                {modelData.specs.map((spec, index) => (
-                  <div key={index} className="border-l-4 border-black pl-4">
-                    <p className="text-sm font-medium">{spec.label[language]}</p>
-                    <p className="font-medium">{spec.value}</p>
-                  </div>
-                ))}
-              </div>
-            </div>
-            
-            <ul className="grid grid-cols-1 md:grid-cols-2 gap-4 mb-8">
-              {modelData.features.map((feature, index) => (
-                <li key={index} className="flex items-start">
-                  <span className="mt-1">{getFeatureIcon(feature.icon)}</span>
-                  <span className="ml-2">
-                    <span className="block text-sm">{feature.text[language]}</span>
-                  </span>
-                </li>
-              ))}
-            </ul>
-            
-            <a
+a
               href="#book-now"
               className="inline-block px-8 py-3 bg-black text-white font-medium rounded-sm hover:bg-opacity-90 transition duration-300"
             >
