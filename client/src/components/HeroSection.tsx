@@ -91,10 +91,10 @@ export default function HeroSection() {
             )}
           </motion.p>
 
-          <div className="space-x-4">
+          <div className="flex flex-col sm:flex-row justify-center items-center gap-4 sm:gap-2">
             <motion.a
               href="#book-now"
-              className="inline-block px-8 py-3 bg-white text-black font-medium rounded-sm hover:bg-opacity-90 transition duration-300"
+              className="w-full sm:w-auto px-6 py-3 bg-white text-black font-medium rounded-sm hover:bg-opacity-90 transition duration-300 text-center"
               whileHover={{ scale: 1.05, backgroundColor: "#ffffff" }}
               whileTap={{ scale: 0.95 }}
               transition={{ type: "spring", stiffness: 400, damping: 10 }}
@@ -103,7 +103,7 @@ export default function HeroSection() {
             </motion.a>
             <motion.a
               href="#experience"
-              className="inline-block px-8 py-3 bg-transparent border border-white text-white font-medium rounded-sm hover:bg-white hover:bg-opacity-10 transition duration-300"
+              className="w-full sm:w-auto px-6 py-3 bg-transparent border border-white text-white font-medium rounded-sm hover:bg-white hover:bg-opacity-10 transition duration-300 text-center"
               whileHover={{ scale: 1.05, borderColor: "#ffffff" }}
               whileTap={{ scale: 0.95 }}
               transition={{ type: "spring", stiffness: 400, damping: 10 }}
