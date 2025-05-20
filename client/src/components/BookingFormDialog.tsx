@@ -391,8 +391,16 @@ export default function BookingFormDialog({ children }: BookingFormDialogProps) 
   // Function to validate the current step before proceeding
   const validateCurrentStep = async (): Promise<boolean> => {
     if (currentStep === 1) {
+      // Get values directly to ensure we have the latest values
+      const pickup = form.getValues("pickupDate");
+      const pickupT = form.getValues("pickupTime");
+      const returnD = form.getValues("returnDate");
+      const returnT = form.getValues("returnTime");
+      
+      console.log("Validating dates:", { pickup, pickupT, returnD, returnT });
+      
       // Validate date selection
-      if (!pickupDate || !returnDate || !pickupTime || !returnTime) {
+      if (!pickup || !returnD || !pickupT || !returnT) {
         toast({
           title: t("Neúplné dátumy", "Incomplete dates"),
           description: t(
@@ -529,69 +537,43 @@ export default function BookingFormDialog({ children }: BookingFormDialogProps) 
 
                         <div className="grid grid-cols-2 gap-4 pt-4 border-t">
                           <div>
-                            <FormField
-                              control={form.control}
-                              name="pickupTime"
-                              render={({ field }) => (
-                                <FormItem>
-                                  <FormLabel>{t("Čas vyzdvihnutia", "Pickup Time")}</FormLabel>
-                                  <Select 
-                                    onValueChange={(value) => {
-                                      field.onChange(value);
-                                    }} 
-                                    defaultValue={field.value}
-                                    value={field.value}
-                                  >
-                                    <FormControl>
-                                      <SelectTrigger className="rounded-sm">
-                                        <SelectValue placeholder={t("Vyberte čas", "Select time")} />
-                                      </SelectTrigger>
-                                    </FormControl>
-                                    <SelectContent>
-                                      {timeOptions.map((time) => (
-                                        <SelectItem key={time} value={time}>
-                                          {time}
-                                        </SelectItem>
-                                      ))}
-                                    </SelectContent>
-                                  </Select>
-                                  <FormMessage />
-                                </FormItem>
-                              )}
-                            />
+                            <div className="space-y-2">
+                              <label className="text-sm font-medium">{t("Čas vyzdvihnutia", "Pickup Time")}</label>
+                              <select
+                                className="w-full h-10 rounded-sm border border-input bg-background px-3 py-2 text-sm"
+                                onChange={(e) => {
+                                  form.setValue("pickupTime", e.target.value);
+                                }}
+                                value={form.getValues("pickupTime") || ""}
+                              >
+                                <option value="" disabled>{t("Vyberte čas", "Select time")}</option>
+                                {timeOptions.map((time) => (
+                                  <option key={time} value={time}>
+                                    {time}
+                                  </option>
+                                ))}
+                              </select>
+                            </div>
                           </div>
                           
                           <div>
-                            <FormField
-                              control={form.control}
-                              name="returnTime"
-                              render={({ field }) => (
-                                <FormItem>
-                                  <FormLabel>{t("Čas vrátenia", "Return Time")}</FormLabel>
-                                  <Select 
-                                    onValueChange={(value) => {
-                                      field.onChange(value);
-                                    }} 
-                                    defaultValue={field.value}
-                                    value={field.value}
-                                  >
-                                    <FormControl>
-                                      <SelectTrigger className="rounded-sm">
-                                        <SelectValue placeholder={t("Vyberte čas", "Select time")} />
-                                      </SelectTrigger>
-                                    </FormControl>
-                                    <SelectContent>
-                                      {timeOptions.map((time) => (
-                                        <SelectItem key={time} value={time}>
-                                          {time}
-                                        </SelectItem>
-                                      ))}
-                                    </SelectContent>
-                                  </Select>
-                                  <FormMessage />
-                                </FormItem>
-                              )}
-                            />
+                            <div className="space-y-2">
+                              <label className="text-sm font-medium">{t("Čas vrátenia", "Return Time")}</label>
+                              <select
+                                className="w-full h-10 rounded-sm border border-input bg-background px-3 py-2 text-sm"
+                                onChange={(e) => {
+                                  form.setValue("returnTime", e.target.value);
+                                }}
+                                value={form.getValues("returnTime") || ""}
+                              >
+                                <option value="" disabled>{t("Vyberte čas", "Select time")}</option>
+                                {timeOptions.map((time) => (
+                                  <option key={time} value={time}>
+                                    {time}
+                                  </option>
+                                ))}
+                              </select>
+                            </div>
                           </div>
                         </div>
                         
