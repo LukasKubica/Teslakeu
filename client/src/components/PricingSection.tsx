@@ -3,7 +3,7 @@ import { useInView } from "framer-motion";
 import { useRef } from "react";
 import { Check } from "lucide-react";
 import { useLanguage } from "@/context/LanguageContext";
-import WorkingBookingDialog from "./WorkingBookingDialog";
+import SimpleBookingForm from "./SimpleBookingForm";
 
 export default function PricingSection() {
   const { t, language } = useLanguage();
@@ -147,13 +147,13 @@ export default function PricingSection() {
           animate={isInView ? { opacity: 1, y: 0 } : { opacity: 0, y: 30 }}
           transition={{ duration: 0.6, delay: 0.4 }}
         >
-          <WorkingBookingDialog>
+          <SimpleBookingForm>
             <button
               className="px-12 py-4 bg-black text-white font-medium rounded-sm hover:bg-opacity-80 transition duration-300 text-center"
             >
               {t("REZERVOVAŤ TERAZ", "BOOK NOW")}
             </button>
-          </BookingFormDialog>
+          </SimpleBookingForm>
         </motion.div>
       </div>
     </section>

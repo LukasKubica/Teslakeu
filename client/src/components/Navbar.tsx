@@ -3,7 +3,7 @@ import { Menu, X } from "lucide-react";
 import { useLanguage } from "@/context/LanguageContext";
 import teslakLogo from "../assets/teslak-logo-no-bg.png";
 import ContactFormDialog from "./ContactFormDialog";
-import WorkingBookingDialog from "./WorkingBookingDialog";
+import BasicBookingForm from "./BasicBookingForm";
 
 export default function Navbar() {
   const { t, language } = useLanguage();
