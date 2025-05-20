@@ -31,7 +31,6 @@ import {
   FaCcVisa, 
   FaCcMastercard, 
   FaCcPaypal,
-  FaMoneyBillWave
 } from "react-icons/fa";
 import { SiRevolut } from "react-icons/si";
 
@@ -371,9 +370,9 @@ export default function BookingForm() {
             )}
           />
           
-          {/* Combined date picker for both pickup and return dates */}
+          {/* Combined date and time picker for both pickup and return */}
           <div className="mb-4">
-            <FormLabel>{t("Dátum vyzdvihnutia a vrátenia", "Pickup & Return Dates")}</FormLabel>
+            <FormLabel>{t("Dátum a čas vyzdvihnutia a vrátenia", "Pickup & Return Dates and Times")}</FormLabel>
             <div className="flex flex-wrap gap-2 items-center">
               <Popover>
                 <PopoverTrigger asChild>
@@ -385,33 +384,103 @@ export default function BookingForm() {
                       !dateRange.from && "text-muted-foreground"
                     )}
                   >
-                    <CalendarIcon className="mr-2 h-4 w-4" />
-                    {dateRange.from ? (
-                      dateRange.to ? (
-                        <>
-                          {format(dateRange.from, "PPP")} - {format(dateRange.to, "PPP")}
-                        </>
+                    <div className="flex items-center">
+                      <CalendarIcon className="mr-2 h-4 w-4" />
+                      <Clock className="mr-2 h-4 w-4" />
+                      {dateRange.from ? (
+                        dateRange.to ? (
+                          <span className="flex-1">
+                            {format(dateRange.from, "PPP")} {form.watch("pickupTime") || ""} - {format(dateRange.to, "PPP")} {form.watch("returnTime") || ""}
+                          </span>
+                        ) : (
+                          <span className="flex-1">{format(dateRange.from, "PPP")} {form.watch("pickupTime") || ""}</span>
+                        )
                       ) : (
-                        format(dateRange.from, "PPP")
-                      )
-                    ) : (
-                      <span>{t("Vyberte dátumy", "Pick dates")}</span>
-                    )}
+                        <span className="flex-1">{t("Vyberte dátumy a časy", "Pick dates and times")}</span>
+                      )}
+                    </div>
                   </Button>
                 </PopoverTrigger>
-                <PopoverContent className="w-auto p-0" align="start">
-                  <Calendar
-                    initialFocus
-                    mode="range"
-                    defaultMonth={dateRange.from}
-                    selected={dateRange}
-                    onSelect={setDateRange}
-                    numberOfMonths={2}
-                    disabled={(date) => 
-                      date < new Date(new Date().setHours(0, 0, 0, 0)) || 
-                      isDateUnavailable(date)
-                    }
-                  />
+                <PopoverContent className="w-auto p-4" align="start">
+                  <div className="space-y-4">
+                    <div>
+                      <h4 className="font-medium mb-2">{t("Vyberte dátumy", "Select dates")}</h4>
+                      <Calendar
+                        initialFocus
+                        mode="range"
+                        defaultMonth={dateRange.from}
+                        selected={{
+                          from: dateRange.from,
+                          to: dateRange.to
+                        }}
+                        onSelect={(range) => {
+                          if (range) {
+                            setDateRange({
+                              from: range.from,
+                              to: range.to
+                            });
+                          }
+                        }}
+                        numberOfMonths={2}
+                        disabled={(date) => 
+                          date < new Date(new Date().setHours(0, 0, 0, 0)) || 
+                          isDateUnavailable(date)
+                        }
+                      />
+                    </div>
+
+                    <div className="grid grid-cols-2 gap-4 pt-4 border-t">
+                      <div>
+                        <h4 className="font-medium mb-2">{t("Čas vyzdvihnutia", "Pickup Time")}</h4>
+                        <Select
+                          value={form.watch("pickupTime")}
+                          onValueChange={(value) => form.setValue("pickupTime", value, { shouldValidate: true })}
+                        >
+                          <SelectTrigger className="rounded-sm">
+                            <SelectValue placeholder={t("Vyberte čas", "Select a time")} />
+                          </SelectTrigger>
+                          <SelectContent>
+                            {timeOptions.map((time) => (
+                              <SelectItem key={`pickup-${time}`} value={time}>
+                                <div className="flex items-center">
+                                  <Clock className="mr-2 h-4 w-4 opacity-70" />
+                                  <span>{time}</span>
+                                </div>
+                              </SelectItem>
+                            ))}
+                          </SelectContent>
+                        </Select>
+                        {form.formState.errors.pickupTime && (
+                          <p className="text-xs text-red-500 mt-1">{form.formState.errors.pickupTime.message}</p>
+                        )}
+                      </div>
+
+                      <div>
+                        <h4 className="font-medium mb-2">{t("Čas vrátenia", "Return Time")}</h4>
+                        <Select
+                          value={form.watch("returnTime")}
+                          onValueChange={(value) => form.setValue("returnTime", value, { shouldValidate: true })}
+                        >
+                          <SelectTrigger className="rounded-sm">
+                            <SelectValue placeholder={t("Vyberte čas", "Select a time")} />
+                          </SelectTrigger>
+                          <SelectContent>
+                            {timeOptions.map((time) => (
+                              <SelectItem key={`return-${time}`} value={time}>
+                                <div className="flex items-center">
+                                  <Clock className="mr-2 h-4 w-4 opacity-70" />
+                                  <span>{time}</span>
+                                </div>
+                              </SelectItem>
+                            ))}
+                          </SelectContent>
+                        </Select>
+                        {form.formState.errors.returnTime && (
+                          <p className="text-xs text-red-500 mt-1">{form.formState.errors.returnTime.message}</p>
+                        )}
+                      </div>
+                    </div>
+                  </div>
                 </PopoverContent>
               </Popover>
             </div>
@@ -424,64 +493,6 @@ export default function BookingForm() {
                 <p className="text-xs text-red-500">{form.formState.errors.returnDate.message}</p>
               )}
             </div>
-          </div>
-          
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-            <FormField
-              control={form.control}
-              name="pickupTime"
-              render={({ field }) => (
-                <FormItem>
-                  <FormLabel>{t("Čas vyzdvihnutia", "Pickup Time")}</FormLabel>
-                  <Select onValueChange={field.onChange} defaultValue={field.value}>
-                    <FormControl>
-                      <SelectTrigger className="rounded-sm">
-                        <SelectValue placeholder={t("Vyberte čas", "Select a time")} />
-                      </SelectTrigger>
-                    </FormControl>
-                    <SelectContent>
-                      {timeOptions.map((time) => (
-                        <SelectItem key={time} value={time}>
-                          <div className="flex items-center">
-                            <Clock className="mr-2 h-4 w-4 opacity-70" />
-                            <span>{time}</span>
-                          </div>
-                        </SelectItem>
-                      ))}
-                    </SelectContent>
-                  </Select>
-                  <FormMessage />
-                </FormItem>
-              )}
-            />
-            
-            <FormField
-              control={form.control}
-              name="returnTime"
-              render={({ field }) => (
-                <FormItem>
-                  <FormLabel>{t("Čas vrátenia", "Return Time")}</FormLabel>
-                  <Select onValueChange={field.onChange} defaultValue={field.value}>
-                    <FormControl>
-                      <SelectTrigger className="rounded-sm">
-                        <SelectValue placeholder={t("Vyberte čas", "Select a time")} />
-                      </SelectTrigger>
-                    </FormControl>
-                    <SelectContent>
-                      {timeOptions.map((time) => (
-                        <SelectItem key={time} value={time}>
-                          <div className="flex items-center">
-                            <Clock className="mr-2 h-4 w-4 opacity-70" />
-                            <span>{time}</span>
-                          </div>
-                        </SelectItem>
-                      ))}
-                    </SelectContent>
-                  </Select>
-                  <FormMessage />
-                </FormItem>
-              )}
-            />
           </div>
           
           {/* Display the automatically selected package and price calculation */}
@@ -583,7 +594,6 @@ export default function BookingForm() {
               <SiRevolut className="text-blue-600 text-2xl" title="Revolut" />
             </div>
           </div>
-          
         </form>
       </Form>
     </div>
