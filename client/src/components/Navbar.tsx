@@ -1,6 +1,7 @@
 import { useState, useEffect } from "react";
 import { Menu, X } from "lucide-react";
 import { useLanguage } from "@/context/LanguageContext";
+import teslakLogo from "../assets/teslak-logo.svg";
 
 export default function Navbar() {
   const { t } = useLanguage();
@@ -27,11 +28,16 @@ export default function Navbar() {
         <div className="flex justify-between items-center">
           <a
             href="#"
-            className={`text-2xl font-medium tracking-tight ${
+            className={`flex items-center ${
               scrolled ? "text-black" : "text-white"
             }`}
           >
-            TESLAK<span className="text-sm">.eu</span>
+            <img 
+              src={teslakLogo} 
+              alt="TESLAK" 
+              className="h-8 w-auto"
+              style={{ filter: scrolled ? 'none' : 'brightness(0) invert(1)' }}
+            />
           </a>
           <button
             onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
