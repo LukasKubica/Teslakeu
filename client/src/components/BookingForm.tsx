@@ -9,9 +9,11 @@ import {
   FormItem,
   FormLabel,
   FormMessage,
+  FormDescription,
 } from "@/components/ui/form";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
+import { Checkbox } from "@/components/ui/checkbox";
 import {
   Select,
   SelectContent,
@@ -52,6 +54,7 @@ const createFormSchema = (language: 'sk' | 'en') => {
       returnDateRequired: "Vyberte dátum vrátenia.",
       pickupTimeRequired: "Vyberte čas vyzdvihnutia.",
       returnTimeRequired: "Vyberte čas vrátenia.",
+      termsRequired: "Musíte súhlasiť s podmienkami prenájmu.",
       datesInvalid: "Dátum vrátenia musí byť po dátume vyzdvihnutia."
     },
     en: {
@@ -63,6 +66,7 @@ const createFormSchema = (language: 'sk' | 'en') => {
       returnDateRequired: "Please select a return date.",
       pickupTimeRequired: "Please select a pickup time.",
       returnTimeRequired: "Please select a return time.",
+      termsRequired: "You must agree to the rental terms and conditions.",
       datesInvalid: "Return date must be after pickup date."
     }
   };
@@ -85,6 +89,9 @@ const createFormSchema = (language: 'sk' | 'en') => {
     }),
     returnTime: z.string({
       required_error: msg.returnTimeRequired,
+    }),
+    terms: z.literal(true, {
+      errorMap: () => ({ message: msg.termsRequired })
     }),
     notes: z.string().optional(),
   }).refine((data) => data.returnDate >= data.pickupDate, {
@@ -121,6 +128,7 @@ export default function BookingForm() {
       pickupTime: "",
       returnDate: undefined,
       returnTime: "",
+      terms: false as any, // Type cast to avoid type error with literal true
       notes: "",
     },
   });
@@ -225,7 +233,7 @@ export default function BookingForm() {
           <div class="mb-6">
             <div class="flex justify-between mb-2">
               <span>${t("Celková suma", "Total Amount")}:</span>
-              <span class="font-bold">€${totalPrice + DEPOSIT_FEE}</span>
+              <span class="font-bold">€${totalPrice ? totalPrice + DEPOSIT_FEE : 0}</span>
             </div>
             <div class="text-sm text-gray-500 mb-4">
               ${t("Zahŕňa prenájom a vratnú zálohu €400", "Includes rental fee and €400 refundable deposit")}
@@ -308,7 +316,7 @@ export default function BookingForm() {
       totalPrice,
       daysCount,
       deposit: DEPOSIT_FEE,
-      totalWithDeposit: totalPrice + DEPOSIT_FEE
+      totalWithDeposit: totalPrice ? totalPrice + DEPOSIT_FEE : 0
     };
     
     // In a real application, you would send this data to your backend
@@ -669,7 +677,7 @@ export default function BookingForm() {
                 
                 <div className="flex justify-between items-center font-bold">
                   <span>{t("Celková suma na úhradu", "Total Amount Due")}:</span>
-                  <span className="text-lg text-red-600">€{totalPrice + DEPOSIT_FEE}</span>
+                  <span className="text-lg text-red-600">€{totalPrice ? totalPrice + DEPOSIT_FEE : 0}</span>
                 </div>
                 
                 <div className="text-xs text-gray-500 mt-1">
@@ -696,6 +704,40 @@ export default function BookingForm() {
                   />
                 </FormControl>
                 <FormMessage />
+              </FormItem>
+            )}
+          />
+          
+          <FormField
+            control={form.control}
+            name="terms"
+            render={({ field }) => (
+              <FormItem className="flex flex-row items-start space-x-3 space-y-0 rounded-md border p-4">
+                <FormControl>
+                  <Checkbox
+                    checked={field.value}
+                    onCheckedChange={field.onChange}
+                  />
+                </FormControl>
+                <div className="space-y-1 leading-none">
+                  <FormLabel>
+                    {t(
+                      "Súhlasím s podmienkami prenájmu a spracovaním osobných údajov",
+                      "I agree to the rental terms and conditions and personal data processing"
+                    )}
+                  </FormLabel>
+                  <FormDescription>
+                    {t(
+                      "Prečítajte si naše podmienky prenájmu a zásady ochrany osobných údajov",
+                      "Please read our rental terms and data privacy policy"
+                    )}
+                    {" "}
+                    <a href="#" className="text-blue-600 hover:underline">
+                      {t("tu", "here")}.
+                    </a>
+                  </FormDescription>
+                  <FormMessage />
+                </div>
               </FormItem>
             )}
           />
