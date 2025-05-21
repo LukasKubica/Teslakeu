@@ -57,7 +57,9 @@ export default function Navbar() {
         <div
           className={`${
             mobileMenuOpen ? "block" : "hidden"
-          } md:flex md:items-center pt-4 md:pt-0`}
+          } md:flex md:items-center pt-4 md:pt-0 ${
+            mobileMenuOpen && !scrolled ? "bg-black bg-opacity-70 backdrop-blur-sm p-4 rounded-lg mt-2" : ""
+          }`}
         >
           <ul className="md:flex space-y-4 md:space-y-0 md:space-x-8 mt-4 md:mt-0 text-center">
             <li>
