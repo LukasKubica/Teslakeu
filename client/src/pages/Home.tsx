@@ -3,6 +3,7 @@ import HeroSection from "@/components/HeroSection";
 import ModelsSection from "@/components/ModelsSection";
 import ExperienceSection from "@/components/ExperienceSection";
 import PricingSection from "@/components/PricingSection";
+import GiftCardSection from "@/components/GiftCardSection";
 import ContactSection from "@/components/ContactSection";
 import FAQSection from "@/components/FAQSection";
 import Footer from "@/components/Footer";
@@ -45,6 +46,7 @@ export default function Home() {
       <ModelsSection />
       <ExperienceSection />
       <PricingSection />
+      <GiftCardSection />
       <FAQSection />
       <ContactSection />
       <Footer />

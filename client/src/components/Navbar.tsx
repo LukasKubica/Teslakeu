@@ -97,6 +97,17 @@ export default function Navbar() {
             </li>
             <li>
               <a
+                href="#gift-cards"
+                className={`text-sm hover:text-gray-500 transition duration-300 ${
+                  scrolled ? "text-black" : "text-white"
+                }`}
+                onClick={() => setMobileMenuOpen(false)}
+              >
+                {t("DARČEKOVÉ KARTY", "GIFT CARDS")}
+              </a>
+            </li>
+            <li>
+              <a
                 href="#faq"
                 className={`text-sm hover:text-gray-500 transition duration-300 ${
                   scrolled ? "text-black" : "text-white"
