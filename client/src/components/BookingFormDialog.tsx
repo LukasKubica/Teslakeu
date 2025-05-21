@@ -8,7 +8,7 @@ import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from "
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
-import { CalendarIcon, Clock, InfoIcon } from "lucide-react";
+import { CalendarIcon, Clock, InfoIcon, Loader2 } from "lucide-react";
 import { Calendar } from "@/components/ui/calendar";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import { cn } from "@/lib/utils";
@@ -16,6 +16,7 @@ import { format, differenceInDays } from "date-fns";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Checkbox } from "@/components/ui/checkbox";
 import { useToast } from "@/hooks/use-toast";
+import StripePaymentForm from "./StripePaymentForm";
 import { 
   FaCcVisa, 
   FaCcMastercard, 
@@ -85,6 +86,8 @@ export default function BookingFormDialog({ children }: BookingFormDialogProps) 
   const [rentalPackage, setRentalPackage] = useState<string>("");
   const [daysCount, setDaysCount] = useState<number>(0);
   const [datePickerOpen, setDatePickerOpen] = useState(false);
+  const [showPaymentForm, setShowPaymentForm] = useState(false);
+  const [bookingFormData, setBookingFormData] = useState<FormValues | null>(null);
   
   // Sample unavailable dates - in real app these would come from an API
   const [unavailableDates, setUnavailableDates] = useState<Date[]>([]);
@@ -275,119 +278,42 @@ export default function BookingFormDialog({ children }: BookingFormDialogProps) 
     }
   };
 
-  // Redirect to payment gateway
-  const redirectToPayment = useCallback(() => {
-    // In a real app, this would redirect to Stripe, PayPal, etc.
-    // For demo purposes, we'll simulate a redirect to a payment page
+  // Handle payment success
+  const handlePaymentSuccess = useCallback(() => {
     toast({
-      title: t("Presmerovanie na platbu", "Redirecting to payment"),
+      title: t("Platba úspešná", "Payment Successful"),
       description: t(
-        "Presmerujeme vás na platobnú bránu...",
-        "Redirecting you to the payment gateway..."
+        "Vaša rezervácia bola potvrdená. Skontaktujeme sa s vami ohľadom detailov vyzdvihnutia.",
+        "Your reservation has been confirmed. We'll contact you regarding pickup details."
       ),
     });
     
-    // Simulate redirect with a delay
-    setTimeout(() => {
-      // Create a modal dialog to simulate payment gateway
-      const paymentModal = document.createElement('div');
-      paymentModal.className = 'fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50';
-      paymentModal.innerHTML = `
-        <div class="bg-white p-8 rounded-md max-w-md w-full">
-          <h2 class="text-2xl font-bold mb-4">${t("Platobná brána", "Payment Gateway")}</h2>
-          <div class="mb-6">
-            <div class="flex justify-between mb-2">
-              <span>${t("Celková suma", "Total Amount")}:</span>
-              <span class="font-bold">€${totalPrice ? totalPrice + DEPOSIT_FEE : 0}</span>
-            </div>
-            <div class="text-sm text-gray-500 mb-4">
-              ${t("Zahŕňa prenájom a vratnú zálohu €400", "Includes rental fee and €400 refundable deposit")}
-            </div>
-            
-            <div class="space-y-4">
-              <div class="border rounded-md p-3">
-                <div class="flex items-center mb-2">
-                  <input type="radio" id="card" name="payment" class="mr-2" checked>
-                  <label for="card" class="font-medium">${t("Platobná karta", "Credit Card")}</label>
-                </div>
-                <div class="grid grid-cols-1 gap-2 pl-6">
-                  <input type="text" placeholder="${t("Číslo karty", "Card number")}" class="border p-2 rounded-sm">
-                  <div class="grid grid-cols-2 gap-2">
-                    <input type="text" placeholder="MM/YY" class="border p-2 rounded-sm">
-                    <input type="text" placeholder="CVC" class="border p-2 rounded-sm">
-                  </div>
-                </div>
-              </div>
-              
-              <div class="border rounded-md p-3">
-                <div class="flex items-center">
-                  <input type="radio" id="paypal" name="payment" class="mr-2">
-                  <label for="paypal" class="font-medium">PayPal</label>
-                </div>
-              </div>
-            </div>
-          </div>
-          
-          <div class="flex justify-end space-x-2">
-            <button id="cancel-payment" class="px-4 py-2 border rounded-sm">${t("Zrušiť", "Cancel")}</button>
-            <button id="confirm-payment" class="px-4 py-2 bg-black text-white rounded-sm">${t("Potvrdiť platbu", "Confirm Payment")}</button>
-          </div>
-        </div>
-      `;
-      
-      document.body.appendChild(paymentModal);
-      
-      // Add event listeners
-      const cancelButton = document.getElementById('cancel-payment');
-      const confirmButton = document.getElementById('confirm-payment');
-      
-      if (cancelButton) {
-        cancelButton.addEventListener('click', () => {
-          document.body.removeChild(paymentModal);
-          setIsSubmitting(false);
-        });
-      }
-      
-      if (confirmButton) {
-        confirmButton.addEventListener('click', () => {
-          document.body.removeChild(paymentModal);
-          
-          toast({
-            title: t("Platba úspešná", "Payment Successful"),
-            description: t(
-              "Vaša rezervácia bola potvrdená. Skontaktujeme sa s vami ohľadom detailov vyzdvihnutia.",
-              "Your reservation has been confirmed. We'll contact you regarding pickup details."
-            ),
-          });
-          
-          form.reset();
-          setTotalPrice(null);
-          setRentalPackage("");
-          setDaysCount(0);
-          setIsSubmitting(false);
-          setIsOpen(false);
-        });
-      }
-    }, 1000);
-  }, [t, toast, totalPrice, form]);
+    // Reset form and state
+    form.reset();
+    setTotalPrice(null);
+    setRentalPackage("");
+    setDaysCount(0);
+    setIsSubmitting(false);
+    setShowPaymentForm(false);
+    setBookingFormData(null);
+    setIsOpen(false);
+  }, [t, toast, form]);
+  
+  // Handle payment cancellation
+  const handlePaymentCancel = useCallback(() => {
+    setShowPaymentForm(false);
+    setIsSubmitting(false);
+  }, []);
   
   // Form submission handler
   async function onSubmit(data: FormValues) {
     setIsSubmitting(true);
     
-    // Add the package information to the data
-    const formData = {
-      ...data,
-      rentalPackage,
-      totalPrice,
-      daysCount,
-      deposit: DEPOSIT_FEE,
-      totalWithDeposit: totalPrice ? totalPrice + DEPOSIT_FEE : 0
-    };
+    // Store the form data for the payment process
+    setBookingFormData(data);
     
-    // In a real application, you would send this data to your backend
-    // Then redirect to payment gateway (Stripe, PayPal, etc.)
-    redirectToPayment();
+    // Show the Stripe payment form
+    setShowPaymentForm(true);
   }
   
   return (
@@ -398,12 +324,22 @@ export default function BookingFormDialog({ children }: BookingFormDialogProps) 
       <DialogContent className="sm:max-w-[600px] max-h-[90vh] overflow-y-auto">
         <DialogHeader>
           <DialogTitle className="text-xl font-bold">
-            {t("Rezervácia Tesla Model 3 Performance", "Book Tesla Model 3 Performance")}
+            {showPaymentForm 
+              ? t("Platba za rezerváciu", "Complete Your Reservation") 
+              : t("Rezervácia Tesla Model 3 Performance", "Book Tesla Model 3 Performance")
+            }
           </DialogTitle>
         </DialogHeader>
         
-        <Form {...form}>
-          <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-6 mt-4">
+        {showPaymentForm && bookingFormData ? (
+          <StripePaymentForm 
+            bookingData={bookingFormData}
+            onSuccess={handlePaymentSuccess}
+            onCancel={handlePaymentCancel}
+          />
+        ) : (
+          <Form {...form}>
+            <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-6 mt-4">
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
               <FormField
                 control={form.control}

@@ -4,6 +4,37 @@ import { storage } from "./storage";
 import { createPaymentIntent } from "./payments";
 
 export async function registerRoutes(app: Express): Promise<Server> {
+  // API endpoint for creating a Stripe payment intent
+  app.post("/api/create-payment-intent", async (req: Request, res: Response) => {
+    try {
+      const bookingData = req.body;
+      
+      if (!bookingData) {
+        return res.status(400).json({ 
+          success: false, 
+          message: "No booking data provided" 
+        });
+      }
+      
+      const paymentData = await createPaymentIntent(bookingData);
+      
+      res.status(200).json({
+        success: true,
+        clientSecret: paymentData.clientSecret,
+        totalAmount: paymentData.totalAmount,
+        rentalPrice: paymentData.rentalPrice,
+        depositFee: paymentData.depositFee,
+        days: paymentData.days
+      });
+    } catch (error: any) {
+      console.error("Payment intent creation error:", error);
+      res.status(500).json({
+        success: false,
+        message: error.message || "Failed to create payment intent"
+      });
+    }
+  });
+  
   // API endpoint to handle booking submissions
   app.post("/api/bookings", async (req, res) => {
     try {
