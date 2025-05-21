@@ -26,12 +26,11 @@ export default function GiftCardSection() {
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [purchaseComplete, setPurchaseComplete] = useState(false);
   
-  // Available gift card amounts
+  // Available gift card amounts matching rental packages
   const giftCardAmounts = [
-    { value: "50", label: "€50" },
-    { value: "100", label: "€100" },
-    { value: "200", label: "€200" },
-    { value: "500", label: "€500" }
+    { value: "200", label: "€200", description: t("1 deň", "1 day") },
+    { value: "300", label: "€300", description: t("Víkend (2 dni)", "Weekend (2 days)") },
+    { value: "600", label: "€600", description: t("5 dní", "5 days") }
   ];
   
   // Handle gift card purchase
@@ -87,7 +86,7 @@ export default function GiftCardSection() {
         
         <div className="grid grid-cols-1 md:grid-cols-3 gap-8 max-w-5xl mx-auto">
           {/* Gift Card Options */}
-          {giftCardAmounts.slice(0, 3).map((card, index) => (
+          {giftCardAmounts.map((card, index) => (
             <motion.div
               key={card.value}
               className="bg-white p-6 rounded-lg shadow-md border border-gray-100 flex flex-col items-center"
@@ -100,12 +99,15 @@ export default function GiftCardSection() {
               <div className="h-16 w-16 bg-black rounded-full flex items-center justify-center mb-4">
                 <Gift className="h-8 w-8 text-white" />
               </div>
-              <h3 className="text-2xl font-bold mb-2">{card.label}</h3>
+              <h3 className="text-2xl font-bold mb-1">{card.label}</h3>
+              <div className="bg-gray-100 px-3 py-1 rounded-full text-sm font-medium mb-3">
+                {card.description}
+              </div>
               <p className="text-gray-600 text-center mb-6">
                 {t(
-                  "Darčeková karta v hodnote", 
-                  "Gift card worth"
-                )} {card.label}
+                  "Darčeková karta na prenájom Tesly na", 
+                  "Gift card for Tesla rental for"
+                )} {card.description.toLowerCase()}
               </p>
               <Dialog open={isGiftCardOpen} onOpenChange={setIsGiftCardOpen}>
                 <DialogTrigger asChild>
@@ -143,7 +145,7 @@ export default function GiftCardSection() {
                     </div>
                   ) : (
                     <form onSubmit={handlePurchase} className="space-y-4">
-                      <div className="grid grid-cols-4 gap-3 mb-4">
+                      <div className="grid grid-cols-3 gap-3 mb-4">
                         {giftCardAmounts.map(card => (
                           <Button
                             key={card.value}
@@ -152,7 +154,10 @@ export default function GiftCardSection() {
                             className={amount === card.value ? "bg-black text-white" : ""}
                             onClick={() => setAmount(card.value)}
                           >
-                            {card.label}
+                            <span className="flex flex-col text-center">
+                              <span>{card.label}</span>
+                              <span className="text-xs font-normal mt-1">{card.description}</span>
+                            </span>
                           </Button>
                         ))}
                       </div>
