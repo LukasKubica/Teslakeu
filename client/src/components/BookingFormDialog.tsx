@@ -82,12 +82,22 @@ export default function BookingFormDialog({ children }: BookingFormDialogProps) 
   const [isOpen, setIsOpen] = useState(false);
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [totalPrice, setTotalPrice] = useState<number | null>(null);
+  const [discountedPrice, setDiscountedPrice] = useState<number | null>(null);
   const [depositFee] = useState(DEPOSIT_FEE);
   const [rentalPackage, setRentalPackage] = useState<string>("");
   const [daysCount, setDaysCount] = useState<number>(0);
   const [datePickerOpen, setDatePickerOpen] = useState(false);
   const [showPaymentForm, setShowPaymentForm] = useState(false);
   const [bookingFormData, setBookingFormData] = useState<FormValues | null>(null);
+  
+  // Promotion states
+  const [giftCardCode, setGiftCardCode] = useState<string>("");
+  const [discountCode, setDiscountCode] = useState<string>("");
+  const [giftCardAmount, setGiftCardAmount] = useState<number>(0);
+  const [discountAmount, setDiscountAmount] = useState<number>(0);
+  const [promoMessage, setPromoMessage] = useState<string>("");
+  const [isPromoValid, setIsPromoValid] = useState<boolean | null>(null);
+  const [isApplyingPromo, setIsApplyingPromo] = useState<boolean>(false);
   
   // Sample unavailable dates - in real app these would come from an API
   const [unavailableDates, setUnavailableDates] = useState<Date[]>([]);
@@ -167,11 +177,22 @@ export default function BookingFormDialog({ children }: BookingFormDialogProps) 
         pricePerDay = PRICE_3_7_DAYS;
       }
       
+      const calculatedPrice = days * pricePerDay;
       setRentalPackage(packageId);
-      setTotalPrice(days * pricePerDay);
+      setTotalPrice(calculatedPrice);
+      
+      // Reset discounted price when total price changes
+      setDiscountedPrice(calculatedPrice);
+      
+      // Reset promotion messages and amounts
+      setPromoMessage("");
+      setIsPromoValid(null);
+      setGiftCardAmount(0);
+      setDiscountAmount(0);
     } else {
       setDaysCount(0);
       setTotalPrice(null);
+      setDiscountedPrice(null);
     }
   }, [pickupDate, returnDate]);
 
@@ -278,6 +299,176 @@ export default function BookingFormDialog({ children }: BookingFormDialogProps) 
     }
   };
 
+  // Validate gift card
+  const validateGiftCard = async () => {
+    if (!giftCardCode.trim()) {
+      toast({
+        title: t("Chyba", "Error"),
+        description: t("Zadajte kód darčekovej karty", "Please enter a gift card code"),
+        variant: "destructive"
+      });
+      return;
+    }
+    
+    if (!totalPrice) {
+      toast({
+        title: t("Chyba", "Error"),
+        description: t("Najprv vyberte dátumy prenájmu", "Please select rental dates first"),
+        variant: "destructive"
+      });
+      return;
+    }
+    
+    setIsApplyingPromo(true);
+    
+    try {
+      const response = await fetch('/api/validate-gift-card', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify({
+          code: giftCardCode,
+          amount: discountedPrice || totalPrice
+        }),
+      });
+      
+      const data = await response.json();
+      
+      if (data.success) {
+        setIsPromoValid(true);
+        setPromoMessage(data.message);
+        setGiftCardAmount(data.appliedValue);
+        setDiscountedPrice(data.newAmount);
+        
+        toast({
+          title: t("Darčeková karta", "Gift Card"),
+          description: data.message,
+        });
+      } else {
+        setIsPromoValid(false);
+        setPromoMessage(data.message);
+        
+        toast({
+          title: t("Neplatná darčeková karta", "Invalid Gift Card"),
+          description: data.message,
+          variant: "destructive"
+        });
+      }
+    } catch (error) {
+      console.error('Error validating gift card:', error);
+      setIsPromoValid(false);
+      setPromoMessage(t(
+        "Nastala chyba pri overovaní darčekovej karty", 
+        "An error occurred while validating the gift card"
+      ));
+      
+      toast({
+        title: t("Chyba", "Error"),
+        description: t(
+          "Nastala chyba pri overovaní darčekovej karty", 
+          "An error occurred while validating the gift card"
+        ),
+        variant: "destructive"
+      });
+    } finally {
+      setIsApplyingPromo(false);
+    }
+  };
+  
+  // Validate discount code
+  const validateDiscount = async () => {
+    if (!discountCode.trim()) {
+      toast({
+        title: t("Chyba", "Error"),
+        description: t("Zadajte zľavový kód", "Please enter a discount code"),
+        variant: "destructive"
+      });
+      return;
+    }
+    
+    if (!totalPrice) {
+      toast({
+        title: t("Chyba", "Error"),
+        description: t("Najprv vyberte dátumy prenájmu", "Please select rental dates first"),
+        variant: "destructive"
+      });
+      return;
+    }
+    
+    setIsApplyingPromo(true);
+    
+    try {
+      const response = await fetch('/api/validate-discount', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify({
+          code: discountCode,
+          amount: discountedPrice || totalPrice
+        }),
+      });
+      
+      const data = await response.json();
+      
+      if (data.success) {
+        setIsPromoValid(true);
+        setPromoMessage(data.message);
+        setDiscountAmount(data.discountAmount);
+        setDiscountedPrice(data.newAmount);
+        
+        toast({
+          title: t("Zľavový kód", "Discount Code"),
+          description: data.message,
+        });
+      } else {
+        setIsPromoValid(false);
+        setPromoMessage(data.message);
+        
+        toast({
+          title: t("Neplatný zľavový kód", "Invalid Discount Code"),
+          description: data.message,
+          variant: "destructive"
+        });
+      }
+    } catch (error) {
+      console.error('Error validating discount code:', error);
+      setIsPromoValid(false);
+      setPromoMessage(t(
+        "Nastala chyba pri overovaní zľavového kódu", 
+        "An error occurred while validating the discount code"
+      ));
+      
+      toast({
+        title: t("Chyba", "Error"),
+        description: t(
+          "Nastala chyba pri overovaní zľavového kódu", 
+          "An error occurred while validating the discount code"
+        ),
+        variant: "destructive"
+      });
+    } finally {
+      setIsApplyingPromo(false);
+    }
+  };
+  
+  // Reset promotions
+  const resetPromotions = () => {
+    setGiftCardCode("");
+    setDiscountCode("");
+    setPromoMessage("");
+    setIsPromoValid(null);
+    setGiftCardAmount(0);
+    setDiscountAmount(0);
+    setDiscountedPrice(totalPrice);
+    
+    toast({
+      title: t("Zrušené", "Reset"),
+      description: t("Zľavy boli zrušené", "Promotions have been reset"),
+    });
+  };
+  
   // Handle payment success
   const handlePaymentSuccess = useCallback(() => {
     toast({
@@ -552,39 +743,152 @@ export default function BookingFormDialog({ children }: BookingFormDialogProps) 
                 </Popover>
               </div>
               
-              {/* Summary */}
+              {/* Gift Card and Discount Code */}
               {totalPrice && pickupDate && returnDate && (
-                <div className="bg-gray-50 p-4 rounded-md">
-                  <h3 className="font-medium mb-2">{t("Zhrnutie rezervácie", "Booking Summary")}</h3>
-                  <div className="space-y-1 text-sm">
-                    <div className="flex justify-between">
-                      <span>{t("Balík", "Package")}:</span>
-                      <span className="font-medium">{getPackageText(rentalPackage)}</span>
+                <div className="space-y-4">
+                  <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                    {/* Gift Card Input */}
+                    <div className="space-y-2">
+                      <label htmlFor="gift-card" className="block text-sm font-medium">
+                        {t("Darčeková karta", "Gift Card")}
+                      </label>
+                      <div className="flex space-x-2">
+                        <Input
+                          id="gift-card"
+                          placeholder={t("Kód darčekovej karty", "Gift card code")}
+                          value={giftCardCode}
+                          onChange={(e) => setGiftCardCode(e.target.value)}
+                          className="rounded-sm"
+                        />
+                        <Button 
+                          type="button" 
+                          variant="outline" 
+                          size="sm"
+                          onClick={validateGiftCard}
+                          disabled={isApplyingPromo || !giftCardCode.trim()}
+                          className="whitespace-nowrap"
+                        >
+                          {isApplyingPromo ? (
+                            <Loader2 className="h-4 w-4 animate-spin" />
+                          ) : (
+                            t("Použiť", "Apply")
+                          )}
+                        </Button>
+                      </div>
                     </div>
-                    <div className="flex justify-between">
-                      <span>{t("Počet dní", "Number of days")}:</span>
-                      <span>{daysCount}</span>
+                    
+                    {/* Discount Code Input */}
+                    <div className="space-y-2">
+                      <label htmlFor="discount-code" className="block text-sm font-medium">
+                        {t("Zľavový kód", "Discount Code")}
+                      </label>
+                      <div className="flex space-x-2">
+                        <Input
+                          id="discount-code"
+                          placeholder={t("Zľavový kód", "Discount code")}
+                          value={discountCode}
+                          onChange={(e) => setDiscountCode(e.target.value)}
+                          className="rounded-sm"
+                        />
+                        <Button 
+                          type="button" 
+                          variant="outline" 
+                          size="sm"
+                          onClick={validateDiscount}
+                          disabled={isApplyingPromo || !discountCode.trim()}
+                          className="whitespace-nowrap"
+                        >
+                          {isApplyingPromo ? (
+                            <Loader2 className="h-4 w-4 animate-spin" />
+                          ) : (
+                            t("Použiť", "Apply")
+                          )}
+                        </Button>
+                      </div>
                     </div>
-                    <div className="flex justify-between">
-                      <span>{t("Cena za deň", "Price per day")}:</span>
-                      {rentalPackage === 'day_1' && <span>€{PRICE_1_DAY}</span>}
-                      {rentalPackage === 'days_2_3' && <span>€{PRICE_2_3_DAYS}</span>}
-                      {rentalPackage === 'days_3_7' && <span>€{PRICE_3_7_DAYS}</span>}
+                  </div>
+
+                  {/* Promotion message */}
+                  {promoMessage && (
+                    <div 
+                      className={`p-2 rounded text-sm ${
+                        isPromoValid 
+                          ? "bg-green-50 text-green-700 border border-green-200" 
+                          : "bg-red-50 text-red-700 border border-red-200"
+                      }`}
+                    >
+                      {promoMessage}
+                      {isPromoValid && (
+                        <Button
+                          type="button"
+                          variant="link"
+                          size="sm"
+                          onClick={resetPromotions}
+                          className="ml-2 h-auto p-0 text-xs"
+                        >
+                          {t("Zrušiť", "Cancel")}
+                        </Button>
+                      )}
                     </div>
-                    <div className="flex justify-between">
-                      <span>{t("Prenájom", "Rental fee")}:</span>
-                      <span>€{totalPrice}</span>
-                    </div>
-                    <div className="flex justify-between">
-                      <span>{t("Vratná záloha", "Refundable deposit")}:</span>
-                      <span>€{depositFee}</span>
-                    </div>
-                    <div className="flex justify-between font-medium pt-1 mt-1 border-t">
-                      <span>{t("Celková suma", "Total amount")}:</span>
-                      <span>€{totalPrice + depositFee}</span>
-                    </div>
-                    <div className="flex justify-between text-xs text-gray-500 pt-1">
-                      <span>{t("Vrátane DPH", "Including VAT")}</span>
+                  )}
+
+                  {/* Summary */}
+                  <div className="bg-gray-50 p-4 rounded-md">
+                    <h3 className="font-medium mb-2">{t("Zhrnutie rezervácie", "Booking Summary")}</h3>
+                    <div className="space-y-1 text-sm">
+                      <div className="flex justify-between">
+                        <span>{t("Balík", "Package")}:</span>
+                        <span className="font-medium">{getPackageText(rentalPackage)}</span>
+                      </div>
+                      <div className="flex justify-between">
+                        <span>{t("Počet dní", "Number of days")}:</span>
+                        <span>{daysCount}</span>
+                      </div>
+                      <div className="flex justify-between">
+                        <span>{t("Cena za deň", "Price per day")}:</span>
+                        {rentalPackage === 'day_1' && <span>€{PRICE_1_DAY}</span>}
+                        {rentalPackage === 'days_2_3' && <span>€{PRICE_2_3_DAYS}</span>}
+                        {rentalPackage === 'days_3_7' && <span>€{PRICE_3_7_DAYS}</span>}
+                      </div>
+                      <div className="flex justify-between">
+                        <span>{t("Prenájom", "Rental fee")}:</span>
+                        <span>€{totalPrice}</span>
+                      </div>
+                      
+                      {/* Show discount and gift card amounts if applied */}
+                      {giftCardAmount > 0 && (
+                        <div className="flex justify-between text-green-600">
+                          <span>{t("Darčeková karta", "Gift card")}:</span>
+                          <span>-€{giftCardAmount}</span>
+                        </div>
+                      )}
+                      
+                      {discountAmount > 0 && (
+                        <div className="flex justify-between text-green-600">
+                          <span>{t("Zľava", "Discount")}:</span>
+                          <span>-€{discountAmount}</span>
+                        </div>
+                      )}
+                      
+                      {/* Show discounted price if applied */}
+                      {(giftCardAmount > 0 || discountAmount > 0) && (
+                        <div className="flex justify-between">
+                          <span>{t("Po zľave", "After discount")}:</span>
+                          <span>€{discountedPrice}</span>
+                        </div>
+                      )}
+                      
+                      <div className="flex justify-between">
+                        <span>{t("Vratná záloha", "Refundable deposit")}:</span>
+                        <span>€{depositFee}</span>
+                      </div>
+                      <div className="flex justify-between font-medium pt-1 mt-1 border-t">
+                        <span>{t("Celková suma", "Total amount")}:</span>
+                        <span>€{(discountedPrice || totalPrice) + depositFee}</span>
+                      </div>
+                      <div className="flex justify-between text-xs text-gray-500 pt-1">
+                        <span>{t("Vrátane DPH", "Including VAT")}</span>
+                      </div>
                     </div>
                   </div>
                 </div>

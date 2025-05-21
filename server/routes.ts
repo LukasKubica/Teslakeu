@@ -2,8 +2,80 @@ import type { Express, Request, Response } from "express";
 import { createServer, type Server } from "http";
 import { storage } from "./storage";
 import { createPaymentIntent } from "./payments";
+import { validateGiftCard, applyGiftCard, validateDiscountCode, applyDiscountCode } from "./promotions";
 
 export async function registerRoutes(app: Express): Promise<Server> {
+  // API endpoint for validating gift cards
+  app.post("/api/validate-gift-card", (req: Request, res: Response) => {
+    try {
+      const { code, amount } = req.body;
+      
+      if (!code) {
+        return res.status(400).json({ 
+          success: false, 
+          message: "Gift card code is required" 
+        });
+      }
+      
+      if (!amount) {
+        return res.status(400).json({
+          success: false,
+          message: "Amount is required to apply gift card"
+        });
+      }
+      
+      const result = applyGiftCard(code, amount);
+      
+      return res.json({
+        success: result.success,
+        message: result.message,
+        newAmount: result.newAmount,
+        appliedValue: result.appliedValue
+      });
+    } catch (error: any) {
+      console.error("Error validating gift card:", error);
+      return res.status(500).json({
+        success: false,
+        message: error.message || "Failed to validate gift card"
+      });
+    }
+  });
+  
+  // API endpoint for validating discount codes
+  app.post("/api/validate-discount", (req: Request, res: Response) => {
+    try {
+      const { code, amount } = req.body;
+      
+      if (!code) {
+        return res.status(400).json({ 
+          success: false, 
+          message: "Discount code is required" 
+        });
+      }
+      
+      if (!amount) {
+        return res.status(400).json({
+          success: false,
+          message: "Amount is required to apply discount"
+        });
+      }
+      
+      const result = applyDiscountCode(code, amount);
+      
+      return res.json({
+        success: result.success,
+        message: result.message,
+        newAmount: result.newAmount,
+        discountAmount: result.discountAmount
+      });
+    } catch (error: any) {
+      console.error("Error validating discount code:", error);
+      return res.status(500).json({
+        success: false,
+        message: error.message || "Failed to validate discount code"
+      });
+    }
+  });
   // API endpoint for creating a Stripe payment intent
   app.post("/api/create-payment-intent", async (req: Request, res: Response) => {
     try {
