@@ -9,10 +9,16 @@ import { LanguageProvider } from "@/context/LanguageContext";
 import LanguageSelector from "@/components/LanguageSelector";
 import A11yImprovements from "./components/A11yImprovements";
 
+// Admin pages
+import AdminPage from "@/pages/admin";
+import AdminDashboard from "@/pages/admin/dashboard";
+
 function Router() {
   return (
     <Switch>
       <Route path="/" component={Home} />
+      <Route path="/admin" component={AdminPage} />
+      <Route path="/admin/dashboard" component={AdminDashboard} />
       {/* Fallback to 404 */}
       <Route component={NotFound} />
     </Switch>
