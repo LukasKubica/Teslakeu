@@ -291,7 +291,7 @@ function PaymentBadge({ status }: { status: "paid" | "pending" | "refunded" }) {
       case "paid":
         return { 
           label: t("Zaplatené", "Paid"), 
-          variant: "default" as const,
+          variant: "success" as const,
           icon: <CheckCircle className="h-3 w-3 mr-1" />
         };
       case "pending":
