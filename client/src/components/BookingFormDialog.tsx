@@ -340,128 +340,144 @@ export default function BookingFormDialog({ children }: BookingFormDialogProps) 
         ) : (
           <Form {...form}>
             <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-6 mt-4">
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-              <FormField
-                control={form.control}
-                name="firstName"
-                render={({ field }) => (
-                  <FormItem>
-                    <FormLabel htmlFor="firstName">{t("Meno", "First Name")}</FormLabel>
-                    <FormControl>
-                      <Input 
-                        id="firstName"
-                        placeholder={t("Vaše meno", "Your first name")} 
-                        {...field} 
-                        className="rounded-sm" 
-                        aria-required="true"
-                        aria-describedby="firstName-error"
-                      />
-                    </FormControl>
-                    <FormMessage id="firstName-error" aria-live="polite" />
-                  </FormItem>
-                )}
-              />
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                <FormField
+                  control={form.control}
+                  name="firstName"
+                  render={({ field }) => (
+                    <FormItem>
+                      <FormLabel htmlFor="firstName">{t("Meno", "First Name")}</FormLabel>
+                      <FormControl>
+                        <Input 
+                          id="firstName"
+                          placeholder={t("Vaše meno", "Your first name")} 
+                          {...field} 
+                          className="rounded-sm" 
+                          aria-required="true"
+                          aria-describedby="firstName-error"
+                        />
+                      </FormControl>
+                      <FormMessage id="firstName-error" aria-live="polite" />
+                    </FormItem>
+                  )}
+                />
+                
+                <FormField
+                  control={form.control}
+                  name="lastName"
+                  render={({ field }) => (
+                    <FormItem>
+                      <FormLabel htmlFor="lastName">{t("Priezvisko", "Last Name")}</FormLabel>
+                      <FormControl>
+                        <Input 
+                          id="lastName"
+                          placeholder={t("Vaše priezvisko", "Your last name")} 
+                          {...field} 
+                          className="rounded-sm" 
+                          aria-required="true"
+                          aria-describedby="lastName-error"
+                        />
+                      </FormControl>
+                      <FormMessage id="lastName-error" aria-live="polite" />
+                    </FormItem>
+                  )}
+                />
+              </div>
               
-              <FormField
-                control={form.control}
-                name="lastName"
-                render={({ field }) => (
-                  <FormItem>
-                    <FormLabel htmlFor="lastName">{t("Priezvisko", "Last Name")}</FormLabel>
-                    <FormControl>
-                      <Input 
-                        id="lastName"
-                        placeholder={t("Vaše priezvisko", "Your last name")} 
-                        {...field} 
-                        className="rounded-sm" 
-                        aria-required="true"
-                        aria-describedby="lastName-error"
-                      />
-                    </FormControl>
-                    <FormMessage id="lastName-error" aria-live="polite" />
-                  </FormItem>
-                )}
-              />
-            </div>
-            
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-              <FormField
-                control={form.control}
-                name="email"
-                render={({ field }) => (
-                  <FormItem>
-                    <FormLabel>{t("Email", "Email")}</FormLabel>
-                    <FormControl>
-                      <Input type="email" placeholder="email@example.com" {...field} className="rounded-sm" />
-                    </FormControl>
-                    <FormMessage />
-                  </FormItem>
-                )}
-              />
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                <FormField
+                  control={form.control}
+                  name="email"
+                  render={({ field }) => (
+                    <FormItem>
+                      <FormLabel htmlFor="email">{t("Email", "Email")}</FormLabel>
+                      <FormControl>
+                        <Input 
+                          id="email"
+                          type="email" 
+                          placeholder="email@example.com" 
+                          {...field} 
+                          className="rounded-sm" 
+                          aria-required="true"
+                          aria-describedby="email-error"
+                        />
+                      </FormControl>
+                      <FormMessage id="email-error" aria-live="polite" />
+                    </FormItem>
+                  )}
+                />
+                
+                <FormField
+                  control={form.control}
+                  name="phone"
+                  render={({ field }) => (
+                    <FormItem>
+                      <FormLabel htmlFor="phone">{t("Telefón", "Phone")}</FormLabel>
+                      <FormControl>
+                        <Input 
+                          id="phone"
+                          placeholder="+421xxxxxxxxx" 
+                          {...field} 
+                          className="rounded-sm" 
+                          aria-required="true"
+                          aria-describedby="phone-error"
+                        />
+                      </FormControl>
+                      <FormMessage id="phone-error" aria-live="polite" />
+                    </FormItem>
+                  )}
+                />
+              </div>
               
-              <FormField
-                control={form.control}
-                name="phone"
-                render={({ field }) => (
-                  <FormItem>
-                    <FormLabel>{t("Telefón", "Phone")}</FormLabel>
-                    <FormControl>
-                      <Input placeholder="+421xxxxxxxxx" {...field} className="rounded-sm" />
-                    </FormControl>
-                    <FormMessage />
-                  </FormItem>
-                )}
-              />
-            </div>
-            
-            {/* Combined date and time picker */}
-            <div>
-              <FormLabel className="mb-2 block">{t("Dátumy a časy prenájmu", "Rental Dates and Times")}</FormLabel>
-              <Popover open={datePickerOpen} onOpenChange={setDatePickerOpen}>
-                <PopoverTrigger asChild>
-                  <Button
-                    variant="outline"
-                    className={cn(
-                      "w-full justify-start rounded-sm text-left font-normal border h-auto py-3",
-                      !pickupDate && !returnDate && "text-muted-foreground"
-                    )}
-                  >
-                    <div className="flex items-center">
-                      <CalendarIcon className="mr-2 h-4 w-4" />
-                      <Clock className="mr-2 h-4 w-4" />
-                      {pickupDate ? (
-                        returnDate ? (
-                          <span className="flex-1">
-                            {format(pickupDate, "PPP")} {pickupTime || ""} - {format(returnDate, "PPP")} {returnTime || ""}
-                          </span>
-                        ) : (
-                          <span className="flex-1">{format(pickupDate, "PPP")} {pickupTime || ""}</span>
-                        )
-                      ) : (
-                        <span className="flex-1">{t("Vyberte dátumy a časy", "Pick dates and times")}</span>
+              {/* Combined date and time picker */}
+              <div>
+                <FormLabel className="mb-2 block">{t("Dátumy a časy prenájmu", "Rental Dates and Times")}</FormLabel>
+                <Popover open={datePickerOpen} onOpenChange={setDatePickerOpen}>
+                  <PopoverTrigger asChild>
+                    <Button
+                      variant="outline"
+                      className={cn(
+                        "w-full justify-start rounded-sm text-left font-normal border h-auto py-3",
+                        !pickupDate && !returnDate && "text-muted-foreground"
                       )}
-                    </div>
-                  </Button>
-                </PopoverTrigger>
-                <PopoverContent align="center" className="w-auto p-4 rounded-sm">
-                  <div className="space-y-4">
-                    <div>
+                      aria-label={t("Vyberte dátumy a časy", "Select dates and times")}
+                      aria-expanded={datePickerOpen}
+                    >
+                      <div className="flex items-center">
+                        <CalendarIcon className="mr-2 h-4 w-4" aria-hidden="true" />
+                        <Clock className="mr-2 h-4 w-4" aria-hidden="true" />
+                        {pickupDate ? (
+                          returnDate ? (
+                            <span className="flex-1">
+                              {format(pickupDate, "PPP")} {pickupTime || ""} - {format(returnDate, "PPP")} {returnTime || ""}
+                            </span>
+                          ) : (
+                            <span className="flex-1">{format(pickupDate, "PPP")} {pickupTime || ""}</span>
+                          )
+                        ) : (
+                          <span className="flex-1">{t("Vyberte dátumy a časy", "Select dates and times")}</span>
+                        )}
+                      </div>
+                    </Button>
+                  </PopoverTrigger>
+                  <PopoverContent className="w-auto p-0 md:w-[500px]" align="start">
+                    <div className="p-4 border-b">
                       <Calendar
+                        initialFocus
                         mode="range"
+                        defaultMonth={pickupDate}
                         selected={{
                           from: pickupDate,
                           to: returnDate,
                         }}
                         onSelect={handleDateRangeSelect}
                         numberOfMonths={2}
-                        disabled={(date) => 
-                          date < new Date(new Date().setHours(0, 0, 0, 0)) || 
-                          isDateUnavailable(date)
-                        }
+                        disabled={isDateUnavailable}
+                        className="rounded-md border"
                       />
                     </div>
-
-                    <div className="grid grid-cols-2 gap-4 pt-4 border-t">
+                    
+                    <div className="grid grid-cols-2 gap-4 p-4">
                       <div>
                         <FormField
                           control={form.control}
@@ -470,14 +486,11 @@ export default function BookingFormDialog({ children }: BookingFormDialogProps) 
                             <FormItem>
                               <FormLabel>{t("Čas vyzdvihnutia", "Pickup Time")}</FormLabel>
                               <Select 
-                                onValueChange={(value) => {
-                                  field.onChange(value);
-                                }} 
+                                onValueChange={field.onChange} 
                                 defaultValue={field.value}
-                                value={field.value}
                               >
                                 <FormControl>
-                                  <SelectTrigger className="rounded-sm">
+                                  <SelectTrigger className="w-full rounded-sm">
                                     <SelectValue placeholder={t("Vyberte čas", "Select time")} />
                                   </SelectTrigger>
                                 </FormControl>
@@ -503,14 +516,11 @@ export default function BookingFormDialog({ children }: BookingFormDialogProps) 
                             <FormItem>
                               <FormLabel>{t("Čas vrátenia", "Return Time")}</FormLabel>
                               <Select 
-                                onValueChange={(value) => {
-                                  field.onChange(value);
-                                }} 
+                                onValueChange={field.onChange} 
                                 defaultValue={field.value}
-                                value={field.value}
                               >
                                 <FormControl>
-                                  <SelectTrigger className="rounded-sm">
+                                  <SelectTrigger className="w-full rounded-sm">
                                     <SelectValue placeholder={t("Vyberte čas", "Select time")} />
                                   </SelectTrigger>
                                 </FormControl>
@@ -529,128 +539,151 @@ export default function BookingFormDialog({ children }: BookingFormDialogProps) 
                       </div>
                     </div>
                     
-                    <div className="flex justify-end">
-                      <Button
-                        type="button"
+                    <div className="flex justify-end p-2 border-t">
+                      <Button 
+                        variant="outline" 
+                        size="sm" 
                         onClick={() => setDatePickerOpen(false)}
-                        className="bg-black text-white hover:bg-black/90 rounded-sm"
                       >
-                        {t("Potvrdiť dátumy", "Confirm Dates")}
+                        {t("Hotovo", "Done")}
                       </Button>
                     </div>
-                  </div>
-                </PopoverContent>
-              </Popover>
-              <FormMessage>
-                {form.formState.errors.pickupDate?.message || form.formState.errors.returnDate?.message}
-              </FormMessage>
-            </div>
-            
-            <FormField
-              control={form.control}
-              name="notes"
-              render={({ field }) => (
-                <FormItem>
-                  <FormLabel>{t("Poznámky", "Notes")}</FormLabel>
-                  <FormControl>
-                    <Textarea
-                      placeholder={t("Akékoľvek ďalšie požiadavky alebo otázky", "Any additional requirements or questions")}
-                      className="resize-none rounded-sm"
-                      {...field}
-                    />
-                  </FormControl>
-                  <FormMessage />
-                </FormItem>
-              )}
-            />
-            
-            {/* Price Summary */}
-            {totalPrice && (
-              <div className="border p-4 rounded-sm space-y-2">
-                <div className="flex justify-between items-center mb-2">
-                  <h3 className="font-medium">{t("Zhrnutie ceny", "Price Summary")}</h3>
-                  {rentalPackage && (
-                    <div className="text-sm text-gray-500">
-                      {t("Balík:", "Package:")} <span className="font-medium">{getPackageText(rentalPackage)}</span>
-                    </div>
-                  )}
-                </div>
-                
-                <div className="flex justify-between items-center text-sm">
-                  <div className="flex items-center">
-                    <span>{t("Cena prenájmu", "Rental Price")}:</span>
-                    {daysCount > 0 && <span className="text-xs text-gray-500 ml-1">({daysCount} {daysCount === 1 ? t("deň", "day") : t("dni", "days")})</span>}
-                  </div>
-                  <span>€{totalPrice}</span>
-                </div>
-                <div className="flex justify-between items-center text-sm">
-                  <span>{t("Depozit (vrátiteľný)", "Deposit (refundable)")}:</span>
-                  <span>€{depositFee}</span>
-                </div>
-                <div className="border-t pt-2 mt-2 flex justify-between items-center font-medium">
-                  <span>{t("Celková suma", "Total Amount")}:</span>
-                  <span>€{totalPrice + depositFee}</span>
-                </div>
-                <p className="text-xs text-gray-500">
-                  {t("* Všetky ceny sú uvedené vrátane DPH", "* All prices include VAT")}
-                </p>
+                  </PopoverContent>
+                </Popover>
               </div>
-            )}
-            
-            <FormField
-              control={form.control}
-              name="terms"
-              render={({ field }) => (
-                <FormItem className="flex flex-row items-start space-x-3 space-y-0">
-                  <FormControl>
-                    <Checkbox
-                      checked={field.value}
-                      onCheckedChange={field.onChange}
-                    />
-                  </FormControl>
-                  <div className="space-y-1 leading-none">
-                    <FormLabel>
-                      {t(
-                        "Súhlasím s podmienkami prenájmu a ochranou osobných údajov",
-                        "I agree to the rental terms and conditions and privacy policy"
-                      )}
-                    </FormLabel>
-                    <FormMessage />
-                  </div>
-                </FormItem>
-              )}
-            />
-            
-            <div className="space-y-2">
-              <Button 
-                type="submit" 
-                className="w-full bg-black text-white hover:bg-black/90 rounded-sm"
-                disabled={isSubmitting}
-              >
-                {isSubmitting ? (
-                  <div className="flex items-center">
-                    <div className="animate-spin mr-2 h-4 w-4 border-2 border-white border-t-transparent rounded-full" />
-                    {t("Spracovanie...", "Processing...")}
-                  </div>
-                ) : (
-                  t("Pokračovať na platbu", "Continue to Payment")
-                )}
-              </Button>
               
-              <div className="text-sm text-gray-500">
-                <div className="mb-1">
-                  {t("Akceptované platobné metódy:", "Accepted payment methods:")}
+              {/* Summary */}
+              {totalPrice && pickupDate && returnDate && (
+                <div className="bg-gray-50 p-4 rounded-md">
+                  <h3 className="font-medium mb-2">{t("Zhrnutie rezervácie", "Booking Summary")}</h3>
+                  <div className="space-y-1 text-sm">
+                    <div className="flex justify-between">
+                      <span>{t("Balík", "Package")}:</span>
+                      <span className="font-medium">{getPackageText(rentalPackage)}</span>
+                    </div>
+                    <div className="flex justify-between">
+                      <span>{t("Počet dní", "Number of days")}:</span>
+                      <span>{daysCount}</span>
+                    </div>
+                    <div className="flex justify-between">
+                      <span>{t("Cena za deň", "Price per day")}:</span>
+                      {rentalPackage === 'day_1' && <span>€{PRICE_1_DAY}</span>}
+                      {rentalPackage === 'days_2_3' && <span>€{PRICE_2_3_DAYS}</span>}
+                      {rentalPackage === 'days_3_7' && <span>€{PRICE_3_7_DAYS}</span>}
+                    </div>
+                    <div className="flex justify-between">
+                      <span>{t("Prenájom", "Rental fee")}:</span>
+                      <span>€{totalPrice}</span>
+                    </div>
+                    <div className="flex justify-between">
+                      <span>{t("Vratná záloha", "Refundable deposit")}:</span>
+                      <span>€{depositFee}</span>
+                    </div>
+                    <div className="flex justify-between font-medium pt-1 mt-1 border-t">
+                      <span>{t("Celková suma", "Total amount")}:</span>
+                      <span>€{totalPrice + depositFee}</span>
+                    </div>
+                    <div className="flex justify-between text-xs text-gray-500 pt-1">
+                      <span>{t("Vrátane DPH", "Including VAT")}</span>
+                    </div>
+                  </div>
                 </div>
-                <div className="flex space-x-2">
-                  <FaCcVisa className="text-blue-700 text-2xl" title="Visa" />
-                  <FaCcMastercard className="text-red-500 text-2xl" title="Mastercard" />
-                  <FaCcPaypal className="text-blue-800 text-2xl" title="PayPal" />
+              )}
+              
+              {/* Additional notes */}
+              <FormField
+                control={form.control}
+                name="notes"
+                render={({ field }) => (
+                  <FormItem>
+                    <FormLabel htmlFor="notes">
+                      {t("Poznámky k rezervácii", "Booking Notes")} <span className="text-gray-500 text-sm">({t("Voliteľné", "Optional")})</span>
+                    </FormLabel>
+                    <FormControl>
+                      <Textarea
+                        id="notes" 
+                        placeholder={t(
+                          "Doplňujúce informácie k vašej rezervácii...",
+                          "Additional information about your booking..."
+                        )}
+                        className="resize-none rounded-sm"
+                        rows={3}
+                        {...field}
+                      />
+                    </FormControl>
+                    <FormMessage />
+                  </FormItem>
+                )}
+              />
+              
+              {/* Terms and conditions checkbox */}
+              <FormField
+                control={form.control}
+                name="terms"
+                render={({ field }) => (
+                  <FormItem className="flex items-start space-x-2 space-y-0">
+                    <FormControl>
+                      <Checkbox
+                        id="terms"
+                        checked={field.value}
+                        onCheckedChange={field.onChange}
+                        className="data-[state=checked]:bg-black rounded-sm"
+                        aria-required="true"
+                        aria-describedby="terms-description"
+                      />
+                    </FormControl>
+                    <div className="space-y-1 leading-none">
+                      <FormLabel
+                        htmlFor="terms"
+                        className="text-sm font-medium leading-none cursor-pointer"
+                      >
+                        {t(
+                          "Súhlasím s podmienkami prenájmu a ochranou osobných údajov",
+                          "I agree to the terms and conditions and privacy policy"
+                        )}
+                      </FormLabel>
+                      <p id="terms-description" className="text-xs text-muted-foreground">
+                        {t(
+                          "Prečítajte si naše podmienky prenájmu a spracovanie osobných údajov.",
+                          "Please read our rental terms and conditions and how we process your personal data."
+                        )}
+                      </p>
+                      <FormMessage />
+                    </div>
+                  </FormItem>
+                )}
+              />
+              
+              {/* Payment methods info */}
+              <div className="mt-4">
+                <p className="text-sm font-medium mb-2">{t("Akceptované platobné metódy", "Accepted Payment Methods")}</p>
+                <div className="flex space-x-3">
+                  <FaCcVisa className="text-blue-800 text-2xl" title="Visa" />
+                  <FaCcMastercard className="text-orange-600 text-2xl" title="Mastercard" />
+                  <FaCcPaypal className="text-blue-700 text-2xl" title="PayPal" />
                   <SiRevolut className="text-blue-600 text-2xl" title="Revolut" />
                 </div>
               </div>
-            </div>
-          </form>
-        </Form>
+              
+              <div className="mt-6 flex justify-end space-x-2">
+                <Button
+                  type="submit"
+                  disabled={isSubmitting}
+                  className="bg-black text-white hover:bg-gray-700"
+                >
+                  {isSubmitting ? (
+                    <span className="inline-flex items-center">
+                      <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+                      {t("Spracovanie...", "Processing...")}
+                    </span>
+                  ) : (
+                    t("Pokračovať na platbu", "Proceed to Payment")
+                  )}
+                </Button>
+              </div>
+            </form>
+          </Form>
+        )}
       </DialogContent>
     </Dialog>
   );
