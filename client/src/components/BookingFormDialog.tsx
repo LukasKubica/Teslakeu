@@ -410,11 +410,18 @@ export default function BookingFormDialog({ children }: BookingFormDialogProps) 
                 name="firstName"
                 render={({ field }) => (
                   <FormItem>
-                    <FormLabel>{t("Meno", "First Name")}</FormLabel>
+                    <FormLabel htmlFor="firstName">{t("Meno", "First Name")}</FormLabel>
                     <FormControl>
-                      <Input placeholder={t("Vaše meno", "Your first name")} {...field} className="rounded-sm" />
+                      <Input 
+                        id="firstName"
+                        placeholder={t("Vaše meno", "Your first name")} 
+                        {...field} 
+                        className="rounded-sm" 
+                        aria-required="true"
+                        aria-describedby="firstName-error"
+                      />
                     </FormControl>
-                    <FormMessage />
+                    <FormMessage id="firstName-error" aria-live="polite" />
                   </FormItem>
                 )}
               />
@@ -424,11 +431,18 @@ export default function BookingFormDialog({ children }: BookingFormDialogProps) 
                 name="lastName"
                 render={({ field }) => (
                   <FormItem>
-                    <FormLabel>{t("Priezvisko", "Last Name")}</FormLabel>
+                    <FormLabel htmlFor="lastName">{t("Priezvisko", "Last Name")}</FormLabel>
                     <FormControl>
-                      <Input placeholder={t("Vaše priezvisko", "Your last name")} {...field} className="rounded-sm" />
+                      <Input 
+                        id="lastName"
+                        placeholder={t("Vaše priezvisko", "Your last name")} 
+                        {...field} 
+                        className="rounded-sm" 
+                        aria-required="true"
+                        aria-describedby="lastName-error"
+                      />
                     </FormControl>
-                    <FormMessage />
+                    <FormMessage id="lastName-error" aria-live="polite" />
                   </FormItem>
                 )}
               />

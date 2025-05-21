@@ -6,6 +6,7 @@ import PricingSection from "@/components/PricingSection";
 import ContactSection from "@/components/ContactSection";
 import FAQSection from "@/components/FAQSection";
 import Footer from "@/components/Footer";
+import BackToTopButton from "../components/BackToTopButton";
 import { useEffect } from "react";
 
 export default function Home() {
@@ -47,6 +48,7 @@ export default function Home() {
       <FAQSection />
       <ContactSection />
       <Footer />
+      <BackToTopButton />
     </div>
   );
 }
