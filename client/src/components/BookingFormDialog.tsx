@@ -896,64 +896,40 @@ export default function BookingFormDialog({ children }: BookingFormDialogProps) 
               
               {/* Gift Card & Promo Code */}
               <div className="space-y-4 p-4 border border-gray-200 rounded-md bg-gray-50">
-                <h3 className="font-medium">{t("Darčeková karta & Zľavový kód", "Gift Card & Promo Code")}</h3>
-                <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                  <div className="space-y-2">
-                    <label htmlFor="gift-card-code" className="block text-sm font-medium">
-                      {t("Darčeková karta", "Gift Card")}
-                    </label>
-                    <div className="flex space-x-2">
-                      <Input
-                        id="gift-card-code"
-                        placeholder={t("Zadajte kód darčekovej karty", "Enter gift card code")}
-                        value={giftCardCode}
-                        onChange={(e) => setGiftCardCode(e.target.value)}
-                        className="rounded-sm"
-                      />
-                      <Button 
-                        type="button" 
-                        variant="outline" 
-                        size="sm"
-                        onClick={validateGiftCard}
-                        disabled={isApplyingPromo || !giftCardCode.trim()}
-                        className="whitespace-nowrap"
-                      >
-                        {isApplyingPromo ? (
-                          <Loader2 className="h-4 w-4 animate-spin" />
-                        ) : (
-                          t("Použiť", "Apply")
-                        )}
-                      </Button>
-                    </div>
-                  </div>
-                  
-                  <div className="space-y-2">
-                    <label htmlFor="discount-code" className="block text-sm font-medium">
-                      {t("Zľavový kód", "Promo Code")}
-                    </label>
-                    <div className="flex space-x-2">
-                      <Input
-                        id="discount-code"
-                        placeholder={t("Zadajte zľavový kód", "Enter promo code")}
-                        value={discountCode}
-                        onChange={(e) => setDiscountCode(e.target.value)}
-                        className="rounded-sm"
-                      />
-                      <Button 
-                        type="button" 
-                        variant="outline" 
-                        size="sm"
-                        onClick={validateDiscount}
-                        disabled={isApplyingPromo || !discountCode.trim()}
-                        className="whitespace-nowrap"
-                      >
-                        {isApplyingPromo ? (
-                          <Loader2 className="h-4 w-4 animate-spin" />
-                        ) : (
-                          t("Použiť", "Apply")
-                        )}
-                      </Button>
-                    </div>
+                <h3 className="font-medium">{t("Darčeková karta alebo Zľavový kód", "Gift Card or Promo Code")}</h3>
+                
+                <div className="space-y-2">
+                  <div className="flex space-x-2">
+                    <Input
+                      id="promo-code-input"
+                      placeholder={t("Zadajte darčekovú kartu alebo zľavový kód", "Enter gift card or promo code")}
+                      value={discountCode || giftCardCode}
+                      onChange={(e) => {
+                        // Update both values - we'll determine which one it is when validating
+                        setDiscountCode(e.target.value);
+                        setGiftCardCode(e.target.value);
+                      }}
+                      className="rounded-sm"
+                    />
+                    <Button 
+                      type="button" 
+                      variant="outline" 
+                      onClick={() => {
+                        // Try validating as discount code first, then gift card if that fails
+                        if (discountCode.trim()) {
+                          validateDiscount();
+                        } else if (giftCardCode.trim()) {
+                          validateGiftCard();
+                        }
+                      }}
+                      disabled={isApplyingPromo || (!discountCode.trim() && !giftCardCode.trim())}
+                      className="whitespace-nowrap"
+                    >
+                      {isApplyingPromo ? (
+                        <Loader2 className="h-4 w-4 animate-spin mr-2" />
+                      ) : null}
+                      {t("Použiť kód", "Apply Code")}
+                    </Button>
                   </div>
                 </div>
                 
