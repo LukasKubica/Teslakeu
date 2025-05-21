@@ -36,7 +36,7 @@ export default function BackToTopButton() {
           transition={{ duration: 0.2 }}
           onClick={scrollToTop}
           aria-label="Back to top"
-          className="fixed bottom-5 right-5 z-50 bg-black bg-opacity-70 hover:bg-opacity-100 text-white p-3 rounded-full shadow-lg transition-all duration-300"
+          className="fixed bottom-20 right-5 z-50 bg-black bg-opacity-70 hover:bg-opacity-100 text-white p-3 rounded-full shadow-lg transition-all duration-300"
         >
           <ArrowUp className="h-5 w-5" />
         </motion.button>
