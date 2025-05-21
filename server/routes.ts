@@ -1,6 +1,7 @@
 import type { Express, Request, Response } from "express";
 import { createServer, type Server } from "http";
 import { storage } from "./storage";
+import { createPaymentIntent } from "./payments";
 
 export async function registerRoutes(app: Express): Promise<Server> {
   // API endpoint to handle booking submissions
