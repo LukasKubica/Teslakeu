@@ -7,6 +7,7 @@ import NotFound from "@/pages/not-found";
 import Home from "@/pages/Home";
 import { LanguageProvider } from "@/context/LanguageContext";
 import LanguageSelector from "@/components/LanguageSelector";
+import A11yImprovements from "./components/A11yImprovements";
 
 function Router() {
   return (
