@@ -894,6 +894,101 @@ export default function BookingFormDialog({ children }: BookingFormDialogProps) 
                 </div>
               )}
               
+              {/* Gift Card & Promo Code */}
+              <div className="space-y-4 p-4 border border-gray-200 rounded-md bg-gray-50">
+                <h3 className="font-medium">{t("Darčeková karta & Zľavový kód", "Gift Card & Promo Code")}</h3>
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                  <div className="space-y-2">
+                    <label htmlFor="gift-card-code" className="block text-sm font-medium">
+                      {t("Darčeková karta", "Gift Card")}
+                    </label>
+                    <div className="flex space-x-2">
+                      <Input
+                        id="gift-card-code"
+                        placeholder={t("Zadajte kód darčekovej karty", "Enter gift card code")}
+                        value={giftCardCode}
+                        onChange={(e) => setGiftCardCode(e.target.value)}
+                        className="rounded-sm"
+                      />
+                      <Button 
+                        type="button" 
+                        variant="outline" 
+                        size="sm"
+                        onClick={validateGiftCard}
+                        disabled={isApplyingPromo || !giftCardCode.trim()}
+                        className="whitespace-nowrap"
+                      >
+                        {isApplyingPromo ? (
+                          <Loader2 className="h-4 w-4 animate-spin" />
+                        ) : (
+                          t("Použiť", "Apply")
+                        )}
+                      </Button>
+                    </div>
+                  </div>
+                  
+                  <div className="space-y-2">
+                    <label htmlFor="discount-code" className="block text-sm font-medium">
+                      {t("Zľavový kód", "Promo Code")}
+                    </label>
+                    <div className="flex space-x-2">
+                      <Input
+                        id="discount-code"
+                        placeholder={t("Zadajte zľavový kód", "Enter promo code")}
+                        value={discountCode}
+                        onChange={(e) => setDiscountCode(e.target.value)}
+                        className="rounded-sm"
+                      />
+                      <Button 
+                        type="button" 
+                        variant="outline" 
+                        size="sm"
+                        onClick={validateDiscount}
+                        disabled={isApplyingPromo || !discountCode.trim()}
+                        className="whitespace-nowrap"
+                      >
+                        {isApplyingPromo ? (
+                          <Loader2 className="h-4 w-4 animate-spin" />
+                        ) : (
+                          t("Použiť", "Apply")
+                        )}
+                      </Button>
+                    </div>
+                  </div>
+                </div>
+                
+                {/* Promotion message */}
+                {promoMessage && (
+                  <div 
+                    className={`p-2 rounded text-sm ${
+                      isPromoValid 
+                        ? "bg-green-50 text-green-700 border border-green-200" 
+                        : "bg-red-50 text-red-700 border border-red-200"
+                    }`}
+                  >
+                    {promoMessage}
+                    {isPromoValid && (
+                      <Button
+                        type="button"
+                        variant="link"
+                        size="sm"
+                        onClick={resetPromotions}
+                        className="ml-2 h-auto p-0 text-xs"
+                      >
+                        {t("Zrušiť", "Cancel")}
+                      </Button>
+                    )}
+                  </div>
+                )}
+                
+                <p className="text-xs text-gray-500">
+                  {t(
+                    "Môžete použiť darčekovú kartu alebo zľavový kód, nie však oba naraz.",
+                    "You can use either a gift card or a promo code, but not both at the same time."
+                  )}
+                </p>
+              </div>
+
               {/* Additional notes */}
               <FormField
                 control={form.control}
