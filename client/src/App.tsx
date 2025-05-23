@@ -8,12 +8,18 @@ import Home from "@/pages/Home";
 import { LanguageProvider } from "@/context/LanguageContext";
 import LanguageSelector from "@/components/LanguageSelector";
 import A11yImprovements from "./components/A11yImprovements";
+import { useEffect } from "react";
+import { initGA } from "./lib/analytics";
+import { useAnalytics } from "./hooks/use-analytics";
 
 // Admin pages
 import AdminPage from "@/pages/admin";
 import AdminDashboard from "@/pages/admin/dashboard";
 
 function Router() {
+  // Track page views when routes change
+  useAnalytics();
+  
   return (
     <Switch>
       <Route path="/" component={Home} />
@@ -26,6 +32,16 @@ function Router() {
 }
 
 function App() {
+  // Initialize Google Analytics when app loads
+  useEffect(() => {
+    // Verify required environment variable is present
+    if (!import.meta.env.VITE_GA_MEASUREMENT_ID) {
+      console.warn('Missing required Google Analytics key: VITE_GA_MEASUREMENT_ID');
+    } else {
+      initGA();
+    }
+  }, []);
+
   return (
     <QueryClientProvider client={queryClient}>
       <LanguageProvider>

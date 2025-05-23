@@ -17,6 +17,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { Checkbox } from "@/components/ui/checkbox";
 import { useToast } from "@/hooks/use-toast";
 import StripePaymentForm from "./StripePaymentForm";
+import { trackEvent } from "@/lib/analytics";
 import { 
   FaCcVisa, 
   FaCcMastercard, 
