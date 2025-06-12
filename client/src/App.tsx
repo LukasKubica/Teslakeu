@@ -38,9 +38,8 @@ function App() {
     if (!import.meta.env.VITE_GA_MEASUREMENT_ID) {
       console.warn('Missing required Google Analytics key: VITE_GA_MEASUREMENT_ID');
       console.warn(`Using default Google Analytics measurement ID: G-GZMNHZ2B4N`);
-    } else {
-      initGA();
     }
+    initGA();
   }, []);
 
   return (
