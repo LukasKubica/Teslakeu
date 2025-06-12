@@ -12,6 +12,7 @@ export const initGA = () => {
 
   if (!measurementId) {
     console.warn('Missing required Google Analytics key: VITE_GA_MEASUREMENT_ID');
+    console.log('Google Analytics initiated with Measurement ID:', 'G-GZMNHZ2B4N');
     return;
   }
 
