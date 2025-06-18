@@ -40,7 +40,7 @@ function createTransporter(): nodemailer.Transporter | null {
     },
   };
 
-  return nodemailer.createTransporter(config);
+  return nodemailer.createTransport(config);
 }
 
 export async function sendContactEmail(data: ContactFormData, recipientEmail: string): Promise<boolean> {

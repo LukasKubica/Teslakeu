@@ -143,25 +143,28 @@ export async function registerRoutes(app: Express): Promise<Server> {
         });
       }
       
-      console.log("Contact form submission:", { name, email, subject, message, to: "info@teslak.eu" });
+      console.log("Contact form submission:", { name, email, subject, message });
       
-      // Check if SendGrid API key is configured
-      if (!process.env.SENDGRID_API_KEY) {
-        console.log("SendGrid API key not configured. Email would be sent to info@teslak.eu");
+      // Get recipient email from environment variable or use default
+      const recipientEmail = process.env.CONTACT_EMAIL || "info@teslak.eu";
+      
+      // Try to send email using configured email provider
+      const emailSent = await sendContactEmail({ name, email, subject, message }, recipientEmail);
+      
+      if (emailSent) {
+        res.status(200).json({
+          success: true,
+          message: "Message sent successfully. We'll respond as soon as possible."
+        });
+      } else {
+        // Email sending failed, but we still log the submission
+        console.log(`Email configuration not ready. Contact form submission logged for manual follow-up:`, { name, email, subject, message, recipientEmail });
         
-        // For now, we'll simulate a successful send
-        return res.status(200).json({
+        res.status(200).json({
           success: true,
           message: "Message received. We'll respond as soon as possible."
         });
       }
-      
-      // When SendGrid API key is provided, this is where actual email sending will happen
-      
-      res.status(200).json({
-        success: true,
-        message: "Message sent successfully. We'll respond as soon as possible."
-      });
     } catch (error) {
       console.error("Contact form submission error:", error);
       res.status(500).json({
