@@ -3,6 +3,7 @@ import { createServer, type Server } from "http";
 import { storage } from "./storage";
 import { createPaymentIntent } from "./payments";
 import { validateGiftCard, applyGiftCard, validateDiscountCode, applyDiscountCode } from "./promotions";
+import { sendContactEmail } from "./email";
 
 export async function registerRoutes(app: Express): Promise<Server> {
   // API endpoint for validating gift cards
